@@ -250,9 +250,16 @@ const onWheel = (e: WheelEvent) => {
   zoomAt(p.x, p.y, k.value * Math.exp(-e.deltaY * 0.0015))
 }
 
-// Esc closes the view; inside the answer input Esc only closes the pill
+// Esc or Backspace closes the view; inside the answer input they only edit/close the pill
 const onKey = (e: KeyboardEvent) => {
-  if (e.key === 'Escape' && !(e.target instanceof HTMLInputElement)) goBack()
+  if ((e.key === 'Escape' || e.key === 'Backspace') && !(e.target instanceof HTMLInputElement)) goBack()
+}
+
+// The phone's back button closes the view: it gets its own history entry
+let poppedByBack = false
+const onPop = () => {
+  poppedByBack = true
+  goBack()
 }
 
 let observer: ResizeObserver | undefined
@@ -264,11 +271,16 @@ onMounted(() => {
   })
   observer.observe(zoomElement.value!)
   window.addEventListener('keydown', onKey)
+  history.pushState({ zoomView: true }, '')
+  window.addEventListener('popstate', onPop)
 })
 
 onUnmounted(() => {
   observer?.disconnect()
   window.removeEventListener('keydown', onKey)
+  window.removeEventListener('popstate', onPop)
+  // Closed some other way (✕, Esc, tap): drop the entry so Back doesn't land on a dead state
+  if (!poppedByBack && history.state?.zoomView) history.back()
 })
 
 watch(() => props.imageId, reset)
