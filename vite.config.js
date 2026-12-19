@@ -7,6 +7,9 @@ import { readFileSync } from 'fs'
 // The edition year lives in src/edition.ts; the splash in index.html shows it too
 const EDITION = readFileSync(new URL('./src/edition.ts', import.meta.url), 'utf8').match(/EDITION = (\d+)/)[1]
 
+// Bump when the icon changes: browsers keep icons by URL, so a new URL forces a fresh copy
+const ICON_VERSION = '2'
+
 // Each build gets an id; the app compares it with version.json on the server to spot a new release
 const BUILD_ID = Date.now().toString()
 
@@ -19,7 +22,7 @@ export default defineConfig({
     vue(),
     {
       name: 'edition-in-html',
-      transformIndexHtml: html => html.replace(/__EDITION__/g, EDITION)
+      transformIndexHtml: html => html.replace(/__EDITION__/g, EDITION).replace(/__ICON_VERSION__/g, ICON_VERSION)
     },
     {
       name: 'version-json',
@@ -63,55 +66,55 @@ export default defineConfig({
         scope: '/dr-denker-app/',
         icons: [
           {
-            src: 'icons/icon-72x72.png',
+            src: 'icons/icon-72x72.png?v=' + ICON_VERSION,
             sizes: '72x72',
             type: 'image/png'
           },
           {
-            src: 'icons/icon-96x96.png',
+            src: 'icons/icon-96x96.png?v=' + ICON_VERSION,
             sizes: '96x96',
             type: 'image/png'
           },
           {
-            src: 'icons/icon-128x128.png',
+            src: 'icons/icon-128x128.png?v=' + ICON_VERSION,
             sizes: '128x128',
             type: 'image/png'
           },
           {
-            src: 'icons/icon-144x144.png',
+            src: 'icons/icon-144x144.png?v=' + ICON_VERSION,
             sizes: '144x144',
             type: 'image/png'
           },
           {
-            src: 'icons/icon-152x152.png',
+            src: 'icons/icon-152x152.png?v=' + ICON_VERSION,
             sizes: '152x152',
             type: 'image/png'
           },
           {
-            src: 'icons/icon-192x192.png',
+            src: 'icons/icon-192x192.png?v=' + ICON_VERSION,
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any'
           },
           {
-            src: 'icons/icon-192x192-maskable.png',
+            src: 'icons/icon-192x192-maskable.png?v=' + ICON_VERSION,
             sizes: '192x192',
             type: 'image/png',
             purpose: 'maskable'
           },
           {
-            src: 'icons/icon-384x384.png',
+            src: 'icons/icon-384x384.png?v=' + ICON_VERSION,
             sizes: '384x384',
             type: 'image/png'
           },
           {
-            src: 'icons/icon-512x512.png',
+            src: 'icons/icon-512x512.png?v=' + ICON_VERSION,
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any'
           },
           {
-            src: 'icons/icon-512x512-maskable.png',
+            src: 'icons/icon-512x512-maskable.png?v=' + ICON_VERSION,
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable'
