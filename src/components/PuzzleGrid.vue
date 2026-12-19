@@ -21,8 +21,7 @@
       <div
         v-for="index in 40"
         :key="index"
-        class="grid-item"
-        :class="{ 'solved': solvedImages.has(index) }"
+        :class="['grid-item', { solved: solvedImages.has(index) }]"
         @click="selectImage(index)"
       >
         <img
@@ -30,11 +29,12 @@
           :alt="$t('puzzleGrid.puzzlePiece', { index })"
           class="puzzle-image"
         />
-        <div v-if="solvedImages.has(index)" class="checkmark">
-          ✓
+        <!-- The answer's letter in the highlighted column of the answer sheet -->
+        <div v-if="highlightLetters[index]" class="key-letter">
+          {{ highlightLetters[index] }}
         </div>
         <div class="badge-container">
-          <div v-if="solutions[index]" class="badge-rounded badge-success badge-full">
+          <div v-if="solutions[index]" class="badge-rounded answer-badge">
             {{ solutions[index] }}
           </div>
           <div v-else-if="characterCounts[index - 1]" class="badge-rounded badge-dark">
@@ -49,6 +49,7 @@
 <script setup lang="ts">
 interface Props {
   characterCounts?: number[]
+  highlightLetters?: Record<number, string>
   solvedImages?: Set<number>
   solutions?: Record<number, string>
 }
@@ -62,7 +63,8 @@ interface Emits {
 const props = withDefaults(defineProps<Props>(), {
   characterCounts: () => [],
   solvedImages: () => new Set(),
-  solutions: () => ({})
+  solutions: () => ({}),
+  highlightLetters: () => ({})
 })
 
 const emit = defineEmits<Emits>()
@@ -172,18 +174,40 @@ const openCrossword = () => {
   aspect-ratio: 1;
 }
 
-.checkmark {
+/* Answer as a quiet dark badge */
+.answer-badge {
+  background: var(--bg-badge);
+  letter-spacing: 0.04em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Highlighted-column letter: white disc, dark green letter, green ring */
+.key-letter {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: var(--color-success);
-  font-size: 4rem;
-  font-weight: var(--font-weight-bold);
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.8),
-               0 0 20px rgba(255, 255, 255, 0.6);
+  top: 0.6em;
+  right: 0.6em;
+  width: 2em;
+  height: 2em;
   z-index: 20;
   pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #1b5e20;
+  border: 2px solid var(--color-success);
+  font-size: max(15px, 1.3em);
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Thin green frame around answered puzzles */
+.grid-item.solved {
+  box-shadow: 0 0 0 2px var(--color-success);
 }
 
 .badge-container {
@@ -194,7 +218,6 @@ const openCrossword = () => {
   z-index: 10;
   flex-wrap: wrap;
 }
-
 
 /* Tablet: 5 columns × 8 rows, reduced padding */
 @media (max-width: 1024px) {

@@ -13,8 +13,13 @@
             class="zoom-image"
           />
           <div class="badges">
-            <div v-if="existingAnswer" class="badge-rounded badge-success">
-              {{ existingAnswer }}
+            <!-- The answer as tiles; the highlighted-column letter on green -->
+            <div v-if="existingAnswer" class="tiles">
+              <span
+                v-for="(ch, i) in existingAnswer"
+                :key="i"
+                :class="['tile', { key: i === solutionIndex }]"
+              >{{ ch.toUpperCase() }}</span>
             </div>
             <div v-else-if="characterCount" class="badge-rounded badge-dark">
               {{ characterCount }}
@@ -27,6 +32,7 @@
     <ThumbnailCarousel
       :current-image="imageId"
       :solved-images="solvedImages"
+      :highlight-letters="highlightLetters"
       @select="changeImage"
     />
 
@@ -49,6 +55,8 @@ interface Props {
   imageId: number
   characterCount?: number
   existingAnswer?: string
+  solutionIndex?: number
+  highlightLetters?: Record<number, string>
   solvedImages?: Set<number>
 }
 
@@ -173,7 +181,8 @@ watch(() => props.imageId, () => {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding-bottom: 0;
+  /* keep the picture clear of the solution pill that floats above the roll */
+  padding-bottom: 72px;
   position: relative;
 }
 
@@ -226,6 +235,29 @@ watch(() => props.imageId, () => {
   z-index: 10;
   pointer-events: none;
   font-size: min(3.4vw, 4vh);
+}
+
+.tiles {
+  display: flex;
+  gap: 3px;
+  font-size: clamp(11px, 1.9vw, 18px);
+}
+.tile {
+  width: 1.5em;
+  height: 1.7em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1px solid #bdbdbd;
+  border-radius: 4px;
+  color: var(--color-dark);
+  font-weight: 800;
+}
+.tile.key {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: #fff;
 }
 
 .badges .badge-rounded {

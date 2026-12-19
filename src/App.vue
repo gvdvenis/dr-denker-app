@@ -45,6 +45,17 @@ const solutionsMap = computed(() => {
   return map
 })
 
+// The letter of each answer that sits in the highlighted column of the answer sheet
+const highlightLetters = computed(() => {
+  const map = {}
+  solutions.value.forEach((solution, imageId) => {
+    const index = getPuzzleAnswer(imageId)?.solutionIndex
+    const letter = index !== undefined ? solution.answer[index] : undefined
+    if (letter) map[imageId] = letter.toUpperCase()
+  })
+  return map
+})
+
 const currentImageCharacterCount = computed(() => {
   const puzzle = getPuzzleAnswer(selectedImageId.value)
   return puzzle?.answerLength
@@ -89,7 +100,7 @@ onMounted(async () => {
     :character-counts="characterCounts"
     :solved-images="solvedImages"
     :solutions="solutionsMap"
-    @select-image="openZoom"
+    :highlight-letters="highlightLetters"    @select-image="openZoom"
     @open-crossword="openCrossword"
     @open-story="showStory = true"
   />
@@ -100,6 +111,8 @@ onMounted(async () => {
       :image-id="selectedImageId"
       :character-count="currentImageCharacterCount"
       :existing-answer="currentImageExistingAnswer"
+      :solution-index="getPuzzleAnswer(selectedImageId)?.solutionIndex"
+      :highlight-letters="highlightLetters"
       :solved-images="solvedImages"
       @close="closeZoom"
       @change-image="selectedImageId = $event"

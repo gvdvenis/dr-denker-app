@@ -22,8 +22,9 @@
               :class="['thumbnail', { active: index === currentImage }]"
             />
             <div class="badge-rounded badge-dark thumbnail-number">{{ index }}</div>
-            <div v-if="solvedImages.has(index)" class="thumbnail-checkmark">
-              ✓
+            <!-- The answer's letter in the highlighted column of the answer sheet -->
+            <div v-if="highlightLetters[index]" class="thumbnail-letter">
+              {{ highlightLetters[index] }}
             </div>
           </div>
         </swiper-slide>
@@ -40,6 +41,7 @@ import 'swiper/css'
 interface Props {
   currentImage: number
   solvedImages?: Set<number>
+  highlightLetters?: Record<number, string>
 }
 
 interface Emits {
@@ -47,7 +49,8 @@ interface Emits {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  solvedImages: () => new Set()
+  solvedImages: () => new Set(),
+  highlightLetters: () => ({})
 })
 const emit = defineEmits<Emits>()
 
@@ -146,16 +149,23 @@ watch(
   pointer-events: none;
 }
 
-.thumbnail-checkmark {
+.thumbnail-letter {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  color: var(--color-success);
-  font-size: 2.5rem;
-  font-weight: var(--font-weight-bold);
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.8),
-               0 0 16px rgba(255, 255, 255, 0.6);
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  border: 2px solid var(--color-success);
+  font-size: 1.05rem;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
 
