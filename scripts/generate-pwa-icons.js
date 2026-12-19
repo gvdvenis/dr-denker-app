@@ -6,15 +6,16 @@ import { dirname, join } from 'path'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 
-const SOURCE_SVG = join(__dirname, 'icon-source.png') // 1024px, white background
+const SOURCE_SVG = join(__dirname, 'icon-source.png') // 1024px, transparent background
 const OUTPUT_DIR = join(__dirname, '..', 'public', 'icons')
 
 // Icon sizes for PWA
 const STANDARD_SIZES = [72, 96, 128, 144, 152, 192, 384, 512]
 const MASKABLE_SIZES = [192, 512]
 
-// Theme color for maskable icon background
-const THEME_COLOR = { r: 255, g: 255, b: 255, alpha: 1 } // white, matches the source background
+const TRANSPARENT = { r: 255, g: 255, b: 255, alpha: 0 }
+// Maskable (Android) and Apple icons must be opaque: iOS turns transparency black
+const THEME_COLOR = { r: 255, g: 255, b: 255, alpha: 1 }
 
 async function generateIcons() {
   console.log('🎨 Generating PWA icons from icon-source.png...\n')
@@ -35,7 +36,7 @@ async function generateIcons() {
     await sharp(SOURCE_SVG)
       .resize(size, size, { 
         fit: 'contain',
-        background: THEME_COLOR
+        background: TRANSPARENT
       })
       .png({ quality: 100, compressionLevel: 9 })
       .toFile(outputPath)
@@ -52,6 +53,7 @@ async function generateIcons() {
     const outputPath = join(OUTPUT_DIR, `icon-${size}x${size}-maskable.png`)
     
     await sharp(SOURCE_SVG)
+      .flatten({ background: THEME_COLOR })
       .resize(innerSize, innerSize, { 
         fit: 'contain',
         background: THEME_COLOR
@@ -69,6 +71,14 @@ async function generateIcons() {
     const stats = await fs.stat(outputPath)
     console.log(`  ✓ ${size}x${size}-maskable.png (${(stats.size / 1024).toFixed(1)} KB)`)
   }
+
+  // Apple touch icon (home screen on iPhone/iPad), opaque
+  await sharp(SOURCE_SVG)
+    .flatten({ background: THEME_COLOR })
+    .resize(180, 180)
+    .png({ compressionLevel: 9 })
+    .toFile(join(OUTPUT_DIR, 'apple-touch-icon.png'))
+  console.log('  ✓ apple-touch-icon.png (180x180, opaque)')
 
   console.log('\n✅ All PWA icons generated successfully!')
   console.log(`📁 Output directory: ${OUTPUT_DIR}`)

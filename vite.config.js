@@ -2,6 +2,10 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
+import { readFileSync } from 'fs'
+
+// The edition year lives in src/edition.ts; the splash in index.html shows it too
+const EDITION = readFileSync(new URL('./src/edition.ts', import.meta.url), 'utf8').match(/EDITION = (\d+)/)[1]
 
 // Each build gets an id; the app compares it with version.json on the server to spot a new release
 const BUILD_ID = Date.now().toString()
@@ -13,6 +17,10 @@ export default defineConfig({
   },
   plugins: [
     vue(),
+    {
+      name: 'edition-in-html',
+      transformIndexHtml: html => html.replace(/__EDITION__/g, EDITION)
+    },
     {
       name: 'version-json',
       generateBundle() {

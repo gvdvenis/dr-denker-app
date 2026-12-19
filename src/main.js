@@ -14,6 +14,15 @@ const app = createApp(App)
 app.use(i18n)
 const vm = app.mount('#app')
 
+// Fade out the splash from index.html, after at least 2.5 s since the page started
+const splash = document.getElementById('splash')
+if (splash) {
+  setTimeout(() => {
+    splash.classList.add('hide')
+    setTimeout(() => splash.remove(), 600)
+  }, Math.max(0, 2500 - performance.now()))
+}
+
 const showUpdateToast = () => vm.$refs?.updateToast?.show()
 
 // A new release is detected by comparing this build's id with the server's version.json.
