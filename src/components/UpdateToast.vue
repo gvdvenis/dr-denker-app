@@ -6,8 +6,9 @@
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
           <polyline points="22 4 12 14.01 9 11.01"/>
         </svg>
-        <span class="toast-message">{{ $t('pwa.updateComplete') }}</span>
+        <span class="toast-message">{{ $t('pwa.updateAvailable') }}</span>
       </div>
+      <button class="toast-reload" @click="reload">{{ $t('pwa.reload') }}</button>
       <button class="toast-close" @click="visible = false" :aria-label="$t('pwa.close')">✕</button>
     </div>
   </Transition>
@@ -17,14 +18,13 @@
 import { ref } from 'vue'
 
 const visible = ref(false)
-const AUTO_HIDE_DELAY = 5000 // 5 seconds
 
+// Stays up until the user reloads or closes it: the new version only shows after a reload
 const show = () => {
   visible.value = true
-  setTimeout(() => {
-    visible.value = false
-  }, AUTO_HIDE_DELAY)
 }
+
+const reload = () => window.location.reload()
 
 defineExpose({ show })
 </script>
@@ -59,6 +59,18 @@ defineExpose({ show })
 }
 
 .toast-message {
+  white-space: nowrap;
+}
+
+.toast-reload {
+  background: var(--color-white);
+  color: var(--color-success);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
   white-space: nowrap;
 }
 

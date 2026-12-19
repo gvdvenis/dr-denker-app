@@ -10,22 +10,19 @@ const vm = app.mount('#app')
 // Register service worker with update detection
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
+    // A worker already in control means this is an update, not the first install
+    const hadController = !!navigator.serviceWorker.controller
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) vm.$refs?.updateToast?.show()
+    })
+
     navigator.serviceWorker.register('/dr-denker-app/sw.js').then(registration => {
-      
-      // Listen for successful update installation
-      registration.addEventListener('updatefound', () => {
-        const newWorker = registration.installing
-        
-        newWorker.addEventListener('statechange', () => {
-          if (newWorker.state === 'activated' && navigator.serviceWorker.controller) {
-            // New service worker activated - show toast
-            if (vm.$refs?.updateToast) {
-              vm.$refs.updateToast.show()
-            }
-          }
-        })
+      // The browser only checks for a new version on page load; an installed app can stay open for days
+      const checkForUpdate = () => registration.update().catch(() => {})
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkForUpdate()
       })
-      
+      setInterval(checkForUpdate, 60 * 60 * 1000)
     }).catch(error => {
       console.log('Service worker registration failed:', error)
     })

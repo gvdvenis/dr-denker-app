@@ -34,7 +34,8 @@
     "alt": "Miniatuur {index}"
   },
   "pwa": {
-    "updateComplete": "App succesvol bijgewerkt!",
+    "updateAvailable": "Er is een nieuwe versie",
+    "reload": "Herladen",
     "close": "Sluiten melding"
   }
 }

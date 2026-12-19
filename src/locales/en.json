@@ -34,7 +34,8 @@
     "alt": "Thumbnail {index}"
   },
   "pwa": {
-    "updateComplete": "App updated successfully!",
+    "updateAvailable": "A new version is available",
+    "reload": "Reload",
     "close": "Close notification"
   }
 }
