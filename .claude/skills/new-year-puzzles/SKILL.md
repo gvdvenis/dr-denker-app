@@ -25,6 +25,8 @@ Ask the user for the "antwoordblad": a photo/scan of the diagram page, or the le
 `node .claude/skills/new-year-puzzles/scripts/read-grid.cjs <antwoordblad> public/answers.json`
 
 It finds the coloured column, walks each row's cells and writes `answerLength` (cells in the row) and `solutionIndex` (0-based position of the coloured cell). It prints a table.
+
+Fallback when the script fails, finds a row count other than 40, or the user supplies a layout it can't parse: read the grid yourself from the image. Crop it into bands of about 10 rows, zoom in, and per row count the cells left of the coloured column and the total cells. Write the same JSON format. Reading it yourself is also a good cross-check on the script's rows you are unsure of.
 **Done when** there are exactly 40 rows and you have checked at least 6 rows against the picture yourself, including rows whose number label sits inside the coloured column (2026: rows 12, 21, 32) and the longest and shortest rows.
 
 ## 4. Story page
