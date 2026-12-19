@@ -5,6 +5,7 @@
   },
   "puzzleGrid": {
     "openCrossword": "Open oplossingenoverzicht",
+    "openStory": "Lees het verhaal van Dr. Denker",
     "puzzlePiece": "Puzzelnummer {index}"
   },
   "imageZoom": {
