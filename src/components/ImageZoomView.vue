@@ -175,6 +175,8 @@ const pointers = new Map<number, { x: number; y: number }>()
 let start = { mx: 0, my: 0, dist: 0, k: 1, x: 0, y: 0 }
 let moved = false
 let lastTap = 0
+let closeTimer: number | undefined
+let pillWasOpen = false
 
 const centre = () => {
   const p = [...pointers.values()]
@@ -192,7 +194,11 @@ const onDown = (e: PointerEvent) => {
   if (e.button > 0) return
   zoomElement.value!.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId, local(e))
-  if (pointers.size === 1) moved = false
+  if (pointers.size === 1) {
+    moved = false
+    // A tap that only closes the answer pill should not also close the view
+    pillWasOpen = document.activeElement instanceof HTMLInputElement
+  }
   dragging.value = true
   snapshot()
 }
@@ -224,14 +230,18 @@ const onUp = (e: PointerEvent) => {
   dragging.value = false
   if (Math.abs(swipe.value) > SWIPE_DISTANCE) step(swipe.value < 0 ? 1 : -1)
   swipe.value = 0
-  // Double tap / double click toggles zoom
+  // Double tap / double click toggles zoom; a single tap closes the view
   if (!moved) {
     const now = Date.now()
+    clearTimeout(closeTimer)
     if (now - lastTap < 300) {
       const p = local(e)
       k.value > 1 ? reset() : zoomAt(p.x, p.y, 2.5)
       lastTap = 0
-    } else lastTap = now
+    } else {
+      lastTap = now
+      if (!pillWasOpen) closeTimer = setTimeout(goBack, 300)
+    }
   }
 }
 
@@ -258,6 +268,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   observer?.disconnect()
+  clearTimeout(closeTimer)
   window.removeEventListener('keydown', onKey)
 })
 
