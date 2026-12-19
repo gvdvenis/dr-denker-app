@@ -3,14 +3,27 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// Each build gets an id; the app compares it with version.json on the server to spot a new release
+const BUILD_ID = Date.now().toString()
+
 // https://vitejs.dev/config/
 export default defineConfig({
+  define: {
+    __BUILD_ID__: JSON.stringify(BUILD_ID)
+  },
   plugins: [
     vue(),
+    {
+      name: 'version-json',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: BUILD_ID }) })
+      }
+    },
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,json}'],
+        globIgnores: ['version.json'], // must always come from the network
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5MB limit for large images
         runtimeCaching: [
           {
@@ -34,7 +47,7 @@ export default defineConfig({
         name: 'Dr. Denker Image Puzzle',
         short_name: 'Dr. Denker',
         description: 'Dr. Denker Interactive Image Puzzle',
-        theme_color: '#000000',
+        theme_color: '#f5f5f5', // page background, so the phone's bars blend in
         background_color: '#f5f5f5',
         display: 'standalone',
         orientation: 'any',

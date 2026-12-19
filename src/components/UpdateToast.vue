@@ -24,7 +24,20 @@ const show = () => {
   visible.value = true
 }
 
-const reload = () => window.location.reload()
+// Let the new service worker finish installing first, or the reload can still serve the old version
+const reload = async () => {
+  const reg = await navigator.serviceWorker?.getRegistration()
+  await reg?.update().catch(() => {})
+  const worker = reg?.installing || reg?.waiting
+  if (worker) {
+    worker.postMessage({ type: 'SKIP_WAITING' })
+    await new Promise(resolve => {
+      navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true })
+      setTimeout(resolve, 10000)
+    })
+  }
+  window.location.reload()
+}
 
 defineExpose({ show })
 </script>
