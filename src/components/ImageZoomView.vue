@@ -205,6 +205,8 @@ watch(() => props.imageId, () => {
 }
 
 .zoom-image {
+  /* scale small source images up to the same size as larger ones */
+  width: min(800px, 80vw, 80vh);
   max-width: 80vw;
   max-height: 80vh;
   object-fit: contain;
