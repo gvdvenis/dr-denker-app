@@ -14,7 +14,7 @@ The source images were 257×251, too small for the 800px zoom view. Shoot-out on
 | google/gemini-nano-banana-3 | OpenRouter | restyles into flat comic, moves shapes | $0.04 |
 | **openai/gpt-5.4-image-2** | OpenRouter | **chosen**: crisp print look, mostly faithful | $0.23, ~100 s |
 
-Clue drift found in the gpt-5.4-image-2 run: #10 `-R` became `•R` (fixed with Nomos8kSCHAT-L), #21's letter text changed on two tries (used `plain`, local models garbled the small text), #38 and #40 got a stray number in the top margin (painted out). Total about $10.
+Clue drift found in the gpt-5.4-image-2 run: #10 `-R` became `•R` (fixed with Nomos8kSCHAT-L), #21's letter text changed on two tries (used `plain`, local models garbled the small text), #38 and #40 got a stray number in the top margin (painted out). #21 was finally fixed by putting the exact letter text in the prompt (nano-banana-3 then matched the original best); do the same for any image with a lot of small text. After going live, 11 images turned out to have a thin grey/black line along the canvas edge, drawn by the models, visible as a border on the grid tiles; `scripts/clean-canvas-edge.cjs` removes it. Total about $10.
 
 ## OpenRouter
 

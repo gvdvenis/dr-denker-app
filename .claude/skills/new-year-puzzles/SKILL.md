@@ -54,9 +54,10 @@ See [UPSCALING.md](UPSCALING.md) for the setup, the 2026 model shoot-out and its
 2. **Samples**: run 2 images (2026 used #1, flat shapes plus lettering, and #15, detailed illustration plus clue text) through last year's winner, the current strongest image-output models on OpenRouter, and the faithful local model. Build a comparison with `scripts/compare.cjs`, copy it to the user's Windows Downloads folder and open it (`cmd.exe /c start "" "<windows path>"`). Give a verdict per model and the cost for all 40.
 3. **Run all 40** with the model the user picks.
 4. **Clue check**: build review sheets with `scripts/review-sheet.cjs` (5 pairs per sheet) and compare every pair yourself. Look for *clue drift*: any changed letter, sign (`-`, `=`, `+`, `•`), number, count of objects, arrow direction, or anything added in the margins. Fix each drifted image down this ladder: re-run once → local faithful model → `upscale-local.py plain` (exact, just enlarged). Paint out a stray margin number with `scripts/paint-top-margin.cjs`.
-5. Copy the results into `images/` under the same names.
+5. **Clean canvas**: the white canvas around each picture's frame must be pure white right up to the image edge, with no outline. AI upscalers often draw a faint 1–3px line along the edge, at a different darkness per image; it is hard to see in the zoom view but shows as a thin border around the tiles in the grid. Run `node .claude/skills/new-year-puzzles/scripts/clean-canvas-edge.cjs <all 40 results>` on every result, including ones you re-ran or fixed by hand. It paints only an edge line that is followed by white margin, so frames and content stay intact, and it prints what it changed.
+6. Copy the results into `images/` under the same names.
 
-**Done when** all 40 pass the clue check and the user has seen the drift you fixed.
+**Done when** all 40 pass the clue check, `clean-canvas-edge.cjs` reports every image clean on a second run, and the user has seen the drift you fixed.
 
 ## 8. Build and preview
 
