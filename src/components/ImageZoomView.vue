@@ -250,9 +250,12 @@ const onWheel = (e: WheelEvent) => {
   zoomAt(p.x, p.y, k.value * Math.exp(-e.deltaY * 0.0015))
 }
 
-// Esc or Backspace closes the view; inside the answer input they only edit/close the pill
+// Esc/Backspace close the view, arrow keys browse; inside the answer input keys only edit the answer
 const onKey = (e: KeyboardEvent) => {
-  if ((e.key === 'Escape' || e.key === 'Backspace') && !(e.target instanceof HTMLInputElement)) goBack()
+  if (e.target instanceof HTMLInputElement) return
+  if (e.key === 'Escape' || e.key === 'Backspace') goBack()
+  else if (e.key === 'ArrowLeft') step(-1)
+  else if (e.key === 'ArrowRight') step(1)
 }
 
 // The phone's back button closes the view: it gets its own history entry
