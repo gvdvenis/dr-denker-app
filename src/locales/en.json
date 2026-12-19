@@ -38,5 +38,10 @@
     "updateAvailable": "A new version is available",
     "reload": "Reload",
     "close": "Close notification"
+  },
+  "story": {
+    "title": "The story",
+    "close": "Close story",
+    "loadError": "The story could not be loaded."
   }
 }

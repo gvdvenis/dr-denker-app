@@ -37,7 +37,7 @@ The same page carries Dr. Denker's story and the "Wat moet u doen?" / "Oplossen 
 - **Paragraphs** follow the print: a first-line indent in print → `<p class="indent">`; a new paragraph after a heading or a short stand-alone line → plain `<p>`.
 - **Info blocks**: both go in the one `<section class="info">`, each under its own `<h2>`. Leave out the QR codes and their captions; make the website address a link.
 
-The green book button under the grid button (`src/components/PuzzleGrid.vue`) opens `/dr-denker-app/story-{EDITION}.html`, so the file name must match `EDITION` in `src/edition.ts` (step 5).
+The book button under the grid button opens a popup (`src/components/StoryView.vue`) that loads `/dr-denker-app/story-{EDITION}.html` and shows its `<main>` in a newspaper layout. So the file name must match `EDITION` in `src/edition.ts` (step 5), and the page must keep the template's classes (`kicker`, `lead`, `indent`, `info`): the popup's styling hooks onto them.
 
 **Done when** a second, independent transcription agrees word for word, and the user has proofread the page in the browser. For the second transcription, dispatch a subagent with the answer sheet and a text-free copy of the template (the page with the contents of `<main>` replaced by placeholders), then diff both pages' text word by word and settle every difference against the image. In 2026 this matched on all 748 words.
 

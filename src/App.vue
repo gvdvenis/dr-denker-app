@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import PuzzleGrid from './components/PuzzleGrid.vue'
 import ImageZoomView from './components/ImageZoomView.vue'
 import CrosswordView from './components/CrosswordView.vue'
+import StoryView from './components/StoryView.vue'
 import UpdateToast from './components/UpdateToast.vue'
 import { usePuzzleData } from './composables/usePuzzleData'
 import { useLocalStorage } from './composables/useLocalStorage'
@@ -13,6 +14,7 @@ const { locale, t } = useI18n()
 const showZoom = ref(false)
 const selectedImageId = ref(1)
 const showCrossword = ref(false)
+const showStory = ref(false)
 
 // Load puzzle data and solutions
 const { puzzleData, loadPuzzleData, getPuzzleAnswer } = usePuzzleData()
@@ -88,6 +90,7 @@ onMounted(async () => {
     :solutions="solutionsMap"
     @select-image="openZoom"
     @open-crossword="openCrossword"
+    @open-story="showStory = true"
   />
   
   <Transition name="zoom-fade">
@@ -112,6 +115,10 @@ onMounted(async () => {
     />
   </Transition>
   
+  <Transition name="zoom-fade">
+    <StoryView v-if="showStory" @close="showStory = false" />
+  </Transition>
+
   <!-- Toast for PWA updates -->
   <UpdateToast ref="updateToast" />
 </template>

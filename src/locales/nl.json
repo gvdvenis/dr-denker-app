@@ -38,5 +38,10 @@
     "updateAvailable": "Er is een nieuwe versie",
     "reload": "Herladen",
     "close": "Sluiten melding"
+  },
+  "story": {
+    "title": "Het verhaal",
+    "close": "Sluit verhaal",
+    "loadError": "Het verhaal kon niet worden geladen."
   }
 }

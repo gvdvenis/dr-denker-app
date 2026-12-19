@@ -10,12 +10,12 @@
       </svg>
     </button>
 
-    <a class="crossword-fab story-fab" :href="`/dr-denker-app/story-${EDITION}.html`" :aria-label="$t('puzzleGrid.openStory')" :title="$t('puzzleGrid.openStory')">
+    <button class="crossword-fab story-fab" @click="emit('openStory')" :aria-label="$t('puzzleGrid.openStory')" :title="$t('puzzleGrid.openStory')">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/>
         <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>
       </svg>
-    </a>
+    </button>
     
     <div class="grid-container">
       <div
@@ -47,8 +47,6 @@
 </template>
 
 <script setup lang="ts">
-import { EDITION } from '../edition'
-
 interface Props {
   characterCounts?: number[]
   solvedImages?: Set<number>
@@ -58,6 +56,7 @@ interface Props {
 interface Emits {
   selectImage: [imageId: number]
   openCrossword: []
+  openStory: []
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -119,13 +118,6 @@ const openCrossword = () => {
 /* Story button: same look as the crossword button, stacked below it */
 .crossword-fab.story-fab {
   top: 5.5rem;
-  background: var(--color-success);
-  box-shadow: var(--shadow-success);
-}
-
-.crossword-fab.story-fab:hover {
-  background: var(--color-success);
-  box-shadow: var(--shadow-success-hover);
 }
 
 .crossword-fab svg {
