@@ -15,7 +15,8 @@
       <label class="pill-field" @click="inputElement?.focus()">
         <input
           ref="inputElement"
-          v-model="solutionInput"
+          :value="solutionInput"
+          @input="solutionInput = ($event.target as HTMLInputElement).value"
           type="text"
           autocomplete="off"
           autocapitalize="characters"

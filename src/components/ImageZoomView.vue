@@ -4,10 +4,19 @@
       ✕
     </button>
 
-    <div class="zoom-container" ref="zoomElement">
+    <div
+      class="zoom-container"
+      ref="zoomElement"
+      @pointerdown="onDown"
+      @pointermove="onMove"
+      @pointerup="onUp"
+      @pointercancel="onUp"
+      @wheel.prevent="onWheel"
+    >
       <TransitionGroup name="image-fade">
-        <div :key="imageId" class="image-wrapper">
+        <div :key="imageId" class="image-wrapper" :style="wrapperStyle">
           <img
+            draggable="false"
             :src="`/dr-denker-app/images/${imageId}.webp`"
             :alt="$t('imageZoom.zoomedPuzzlePiece', { imageId })"
             class="zoom-image"
@@ -27,6 +36,16 @@
           </div>
         </div>
       </TransitionGroup>
+
+      <!-- Desktop only: subtle previous/next buttons on hover -->
+      <button
+        v-for="d in [-1, 1]"
+        :key="d"
+        :class="['nav-arrow', d < 0 ? 'prev' : 'next']"
+        :aria-label="$t(d < 0 ? 'imageZoom.previous' : 'imageZoom.next')"
+        @pointerdown.stop
+        @click="step(d)"
+      >{{ d < 0 ? '‹' : '›' }}</button>
     </div>
 
     <ThumbnailCarousel
@@ -46,8 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from 'vue'
-import panzoom from 'panzoom'
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import ThumbnailCarousel from './ThumbnailCarousel.vue'
 import SolutionButton from './SolutionButton.vue'
 
@@ -69,73 +87,173 @@ interface Emits {
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
 const zoomElement = ref<HTMLDivElement>()
-const isZoomed = ref(false)
-let zoomInstance: any = null
 
-const goBack = () => {
-  emit('close')
-}
+const IMAGE_COUNT = 40
+const MAX_ZOOM = 5
+const SWIPE_DISTANCE = 60
+// At minimum zoom the picture stays above the floating solution pill
+const PILL_SPACE = 72
+
+const goBack = () => emit('close')
+
+// Previous/next with wrap-around, like the looping thumbnail roll
+const step = (d: number) => emit('changeImage', ((props.imageId - 1 + d + IMAGE_COUNT) % IMAGE_COUNT) + 1)
 
 const changeImage = (imageId: number) => {
-  const isSameImage = props.imageId === imageId
   emit('changeImage', imageId)
-  
-  // If clicking the same image, manually reset since watch won't trigger
-  if (isSameImage) {
-    setTimeout(() => {
-      resetZoom()
-    }, 100)
-  }
+  reset()
 }
 
 const handleSolutionSubmit = (imageId: number, answer: string) => {
   emit('submitSolution', imageId, answer)
 }
 
-const resetZoom = () => {
-  if (zoomInstance) {
-    zoomInstance.moveTo(0, 0)
-    zoomInstance.zoomAbs(0, 0, 1)
-    isZoomed.value = false
+// --- Zoom and pan ---
+// The square image is laid out at "contain" size (scale 1 = fits width or height),
+// so it can never be zoomed out to float in black on all sides.
+const box = reactive({ w: 0, h: 0 })
+const k = ref(1)
+const x = ref(0)
+const y = ref(0)
+const swipe = ref(0)
+const dragging = ref(false)
+
+const fitH = computed(() => Math.max(0, box.h - PILL_SPACE))
+const base = computed(() => Math.min(box.w, fitH.value))
+const left = computed(() => (box.w - base.value) / 2)
+const top = computed(() => (fitH.value - base.value) / 2)
+
+// Centre an axis that fits; otherwise keep the image edges at or beyond the view edges
+const clampAxis = (v: number, size: number, offset: number, fit = size) => {
+  const scaled = base.value * k.value
+  return scaled <= fit ? (fit - scaled) / 2 - offset : Math.min(-offset, Math.max(size - scaled - offset, v))
+}
+const clamp = () => {
+  x.value = clampAxis(x.value, box.w, left.value)
+  y.value = clampAxis(y.value, box.h, top.value, fitH.value)
+}
+const reset = () => {
+  k.value = 1
+  clamp()
+}
+
+// Zoom to newK while keeping image point under (px, py) in place
+const zoomAt = (px: number, py: number, newK: number, from = { k: k.value, x: x.value, y: y.value }) => {
+  newK = Math.min(MAX_ZOOM, Math.max(1, newK))
+  const u = (px - left.value - from.x) / from.k
+  const v = (py - top.value - from.y) / from.k
+  k.value = newK
+  x.value = px - left.value - u * newK
+  y.value = py - top.value - v * newK
+  clamp()
+}
+
+const wrapperStyle = computed(() => ({
+  left: left.value + 'px',
+  top: top.value + 'px',
+  width: base.value + 'px',
+  height: base.value + 'px',
+  transform: `translate(${x.value + swipe.value}px, ${y.value}px) scale(${k.value})`,
+  transition: dragging.value ? 'none' : 'transform 0.25s ease',
+}))
+
+const local = (e: { clientX: number; clientY: number }) => {
+  const r = zoomElement.value!.getBoundingClientRect()
+  return { x: e.clientX - r.left, y: e.clientY - r.top }
+}
+
+// One pointer pans (or swipes at minimum zoom); two pointers pinch-zoom
+const pointers = new Map<number, { x: number; y: number }>()
+let start = { mx: 0, my: 0, dist: 0, k: 1, x: 0, y: 0 }
+let moved = false
+let lastTap = 0
+
+const centre = () => {
+  const p = [...pointers.values()]
+  return p.length > 1
+    ? { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2, dist: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) }
+    : { ...p[0], dist: 0 }
+}
+const snapshot = () => {
+  const c = centre()
+  start = { mx: c.x, my: c.y, dist: c.dist, k: k.value, x: x.value, y: y.value }
+  swipe.value = 0
+}
+
+const onDown = (e: PointerEvent) => {
+  if (e.button > 0) return
+  zoomElement.value!.setPointerCapture(e.pointerId)
+  pointers.set(e.pointerId, local(e))
+  if (pointers.size === 1) moved = false
+  dragging.value = true
+  snapshot()
+}
+
+const onMove = (e: PointerEvent) => {
+  if (!pointers.has(e.pointerId)) return
+  pointers.set(e.pointerId, local(e))
+  const c = centre()
+  const dx = c.x - start.mx
+  const dy = c.y - start.my
+  if (Math.hypot(dx, dy) > 8) moved = true
+  if (c.dist && start.dist) {
+    zoomAt(start.mx, start.my, start.k * (c.dist / start.dist), start)
+    x.value += dx
+    y.value += dy
+    clamp()
+  } else if (k.value > 1) {
+    x.value = start.x + dx
+    y.value = start.y + dy
+    clamp()
+  } else {
+    swipe.value = dx
   }
 }
 
-const initPanzoom = () => {
-  if (zoomInstance) {
-    zoomInstance.dispose()
-  }
-  
-  if (zoomElement.value) {
-    const wrapper = zoomElement.value.querySelector('.image-wrapper') as HTMLElement
-    if (wrapper) {
-      zoomInstance = panzoom(wrapper, {
-        maxZoom: 5,
-        minZoom: 1,
-        smoothScroll: false,
-        zoomDoubleClickSpeed: 1.5,
-        bounds: true,
-        boundsPadding: 0.3,
-      })
-    }
+const onUp = (e: PointerEvent) => {
+  if (!pointers.delete(e.pointerId)) return
+  if (pointers.size) return snapshot()
+  dragging.value = false
+  if (Math.abs(swipe.value) > SWIPE_DISTANCE) step(swipe.value < 0 ? 1 : -1)
+  swipe.value = 0
+  // Double tap / double click toggles zoom
+  if (!moved) {
+    const now = Date.now()
+    if (now - lastTap < 300) {
+      const p = local(e)
+      k.value > 1 ? reset() : zoomAt(p.x, p.y, 2.5)
+      lastTap = 0
+    } else lastTap = now
   }
 }
 
+const onWheel = (e: WheelEvent) => {
+  const p = local(e)
+  zoomAt(p.x, p.y, k.value * Math.exp(-e.deltaY * 0.0015))
+}
+
+// Esc closes the view; inside the answer input Esc only closes the pill
+const onKey = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && !(e.target instanceof HTMLInputElement)) goBack()
+}
+
+let observer: ResizeObserver | undefined
 onMounted(() => {
-  initPanzoom()
+  observer = new ResizeObserver(([entry]) => {
+    box.w = entry.contentRect.width
+    box.h = entry.contentRect.height
+    clamp()
+  })
+  observer.observe(zoomElement.value!)
+  window.addEventListener('keydown', onKey)
 })
 
 onUnmounted(() => {
-  if (zoomInstance) {
-    zoomInstance.dispose()
-  }
+  observer?.disconnect()
+  window.removeEventListener('keydown', onKey)
 })
 
-watch(() => props.imageId, () => {
-  // Wait for the new image to render, then reinitialize panzoom
-  setTimeout(() => {
-    initPanzoom()
-  }, 350) // Wait for transition to complete (300ms) + buffer
-})
+watch(() => props.imageId, reset)
 </script>
 
 <style scoped>
@@ -181,9 +299,8 @@ watch(() => props.imageId, () => {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  /* keep the picture clear of the solution pill that floats above the roll */
-  padding-bottom: 72px;
   position: relative;
+  touch-action: none;
 }
 
 .image-fade-enter-active,
@@ -205,8 +322,8 @@ watch(() => props.imageId, () => {
 }
 
 .image-wrapper {
-  position: relative;
-  display: inline-block;
+  position: absolute;
+  transform-origin: 0 0;
   cursor: grab;
 }
 
@@ -215,17 +332,38 @@ watch(() => props.imageId, () => {
 }
 
 .zoom-image {
-  /* scale small source images up to the same size as larger ones */
-  width: min(800px, 80vw, 80vh);
-  max-width: 80vw;
-  max-height: 80vh;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   display: block;
-  aspect-ratio: 1;
+  user-select: none;
 }
 
-.zoom-image:active {
-  cursor: grabbing;
+.nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 64px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 40px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 20;
+}
+.nav-arrow.prev { left: 12px; }
+.nav-arrow.next { right: 12px; }
+@media (hover: hover) {
+  .zoom-container:hover .nav-arrow { opacity: 0.55; }
+  .zoom-container .nav-arrow:hover { opacity: 0.95; }
+}
+@media (hover: none) {
+  .nav-arrow { display: none; }
 }
 
 .badges {

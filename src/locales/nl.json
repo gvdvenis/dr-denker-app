@@ -10,7 +10,9 @@
   },
   "imageZoom": {
     "close": "Sluit detailweergave",
-    "zoomedPuzzlePiece": "Detail puzzelnummer {imageId}"
+    "zoomedPuzzlePiece": "Detail puzzelnummer {imageId}",
+    "previous": "Vorige puzzel",
+    "next": "Volgende puzzel"
   },
   "crossword": {
     "title": "Oplossingenoverzicht",

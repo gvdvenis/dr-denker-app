@@ -10,7 +10,9 @@
   },
   "imageZoom": {
     "close": "Close zoom view",
-    "zoomedPuzzlePiece": "Zoomed puzzle piece {imageId}"
+    "zoomedPuzzlePiece": "Zoomed puzzle piece {imageId}",
+    "previous": "Previous puzzle",
+    "next": "Next puzzle"
   },
   "crossword": {
     "title": "Crossword Overview",
