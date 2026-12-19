@@ -129,6 +129,8 @@ export default defineConfig({
     minify: 'terser'
   },
   preview: {
+    // let the local preview be reached through Tailscale (tailscale serve)
+    allowedHosts: ['.ts.net'],
     headers: {
       'Cache-Control': 'public, max-age=5184000' // 2 months
     }
