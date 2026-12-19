@@ -15,12 +15,13 @@
           :key="index"
           @click="selectThumbnail(index)"
         >
-          <div class="thumbnail-wrapper">
+          <div :class="['thumbnail-wrapper', { 'loop-start': index === 1 }]">
             <img
               :src="`/dr-denker-app/images/${index}.webp`"
               :alt="$t('thumbnail.alt', { index })"
               :class="['thumbnail', { active: index === currentImage }]"
             />
+            <div class="badge-rounded badge-dark thumbnail-number">{{ index }}</div>
             <div v-if="solvedImages.has(index)" class="thumbnail-checkmark">
               ✓
             </div>
@@ -124,6 +125,25 @@ watch(
   border: 2px solid transparent;
   display: block;
   aspect-ratio: 1;
+}
+
+/* Bar in the gap before #1 marks where the endless loop starts */
+.loop-start::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--color-white);
+}
+
+.thumbnail-number {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  pointer-events: none;
 }
 
 .thumbnail-checkmark {
