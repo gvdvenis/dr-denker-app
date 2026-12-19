@@ -1,7 +1,7 @@
 import { ref, watch, type Ref } from 'vue'
 import type { UserSolution } from '../types'
 
-const STORAGE_KEY = 'dr-denker-solutions'
+const STORAGE_KEY = 'dr-denker-solutions-2026'
 
 const solutions: Ref<Map<number, UserSolution>> = ref(new Map())
 
