@@ -1,58 +1,54 @@
 <template>
-  <div>
-    <button class="solution-btn" @click="openModal" :aria-label="$t('solution.submitSolution')">
-      ✓ {{ $t('solution.buttonText') }}
+  <div
+    ref="root"
+    :class="['solution-pill', { open, shake }]"
+    @click="!open && openPill()"
+  >
+    <!-- Closed: just the button -->
+    <button v-if="!open" class="pill-label" :aria-label="$t('solution.submitSolution')">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      <span>{{ existingAnswer || $t('solution.buttonText') }}</span>
     </button>
 
-    <div v-if="showModal" class="modal-overlay" @click.self="showModal = false">
-      <div class="modal">
-        <div class="modal-header">
-          <h2>{{ $t('solution.modalTitle') }}</h2>
-          <button class="modal-close" @click="showModal = false">✕</button>
-        </div>
+    <!-- Open: input + check -->
+    <template v-else>
+      <label class="pill-field" @click="inputElement?.focus()">
+        <input
+          ref="inputElement"
+          v-model="solutionInput"
+          type="text"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          :maxlength="expectedLength || undefined"
+          :placeholder="expectedLength ? '' : $t('solution.placeholderUnknown')"
+          :class="{ 'visually-hidden-input': expectedLength }"
+          @keydown.enter.prevent="submitSolution"
+          @keydown.esc="close"
+        />
+        <!-- One box per letter; the real input sits invisibly on top -->
+        <span v-if="expectedLength" class="letter-boxes" aria-hidden="true">
+          <span
+            v-for="i in expectedLength"
+            :key="i"
+            :class="['letter-box', { filled: solutionInput[i - 1], cursor: i - 1 === solutionInput.length }]"
+          >{{ solutionInput[i - 1] || '' }}</span>
+        </span>
+      </label>
+      <button class="pill-check" @click.stop="submitSolution" :aria-label="$t('solution.submit')">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>
+    </template>
 
-        <div class="modal-content">
-          <div v-if="expectedLength" class="expected-length">
-            {{ $t('solution.expectedLength', { length: expectedLength }) }}
-          </div>
-          <div class="input-wrapper">
-            <input
-              ref="inputElement"
-              v-model="solutionInput"
-              type="text"
-              :placeholder="expectedLength 
-                ? $t('solution.placeholder', { length: expectedLength }) 
-                : $t('solution.placeholderUnknown')"
-              class="solution-input"
-              @keyup.enter="submitSolution"
-              :maxlength="expectedLength || undefined"
-            />
-            <button 
-              v-if="solutionInput"
-              class="clear-btn"
-              @click="clearInput"
-              :aria-label="$t('solution.clearInput')"
-            >
-              ✕
-            </button>
-          </div>
-
-          <div v-if="validationMessage" :class="['validation-message', validationClass]">
-            {{ validationMessage }}
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <button class="btn btn-cancel" @click="showModal = false">{{ $t('solution.cancel') }}</button>
-          <button class="btn btn-submit" @click="submitSolution">{{ $t('solution.submit') }}</button>
-        </div>
-      </div>
-    </div>
+    <Transition name="msg">
+      <div v-if="validationMessage" :class="['pill-message', validationClass]">{{ validationMessage }}</div>
+    </Transition>
   </div>
+
 </template>
 
 <script setup lang="ts">
-import { ref, watch, nextTick } from 'vue'
+import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -70,279 +66,225 @@ interface Emits {
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
 
-const showModal = ref(false)
+const root = ref<HTMLElement>()
+const open = ref(false)
+const shake = ref(false)
 const solutionInput = ref('')
 const validationMessage = ref('')
 const validationClass = ref('')
 const inputElement = ref<HTMLInputElement>()
 
-const openModal = () => {
-  // Pre-fill with existing answer if available
+const openPill = () => {
   solutionInput.value = props.existingAnswer || ''
   validationMessage.value = ''
-  showModal.value = true
-  
-  // Focus input after DOM update
-  nextTick(() => {
-    inputElement.value?.focus()
-  })
+  open.value = true
+  nextTick(() => inputElement.value?.focus())
 }
 
-const clearInput = () => {
-  solutionInput.value = ''
+const close = () => {
+  open.value = false
   validationMessage.value = ''
+}
+
+// Tapping anywhere outside the pill turns it back into the button
+const onPointerDown = (e: PointerEvent) => {
+  if (open.value && root.value && !root.value.contains(e.target as Node)) close()
+}
+onMounted(() => document.addEventListener('pointerdown', onPointerDown, true))
+onUnmounted(() => document.removeEventListener('pointerdown', onPointerDown, true))
+
+const flash = (message: string, cls: string) => {
+  validationMessage.value = message
+  validationClass.value = cls
 }
 
 const submitSolution = () => {
   const trimmedInput = solutionInput.value.trim()
-  
-  // Allow empty input to clear the solution
+
+  // Empty input clears the saved answer
   if (!trimmedInput) {
-    if (props.imageId) {
-      emit('submit', props.imageId, '')
-    }
-    validationMessage.value = t('solution.clearedSuccess')
-    validationClass.value = 'success'
-    
-    setTimeout(() => {
-      showModal.value = false
-      validationMessage.value = ''
-    }, 1000)
+    if (props.imageId) emit('submit', props.imageId, '')
+    flash(t('solution.clearedSuccess'), 'success')
+    setTimeout(close, 900)
     return
   }
 
-  // Validate length if expected length is provided
   if (props.expectedLength && trimmedInput.length !== props.expectedLength) {
-    validationMessage.value = t('solution.validationError', { length: props.expectedLength })
-    validationClass.value = 'error'
+    flash(t('solution.validationError', { length: props.expectedLength }), 'error')
+    shake.value = true
+    setTimeout(() => { shake.value = false }, 400)
+    inputElement.value?.focus()
     return
   }
 
-  // Emit submit event
-  if (props.imageId) {
-    emit('submit', props.imageId, trimmedInput)
-  }
-
-  validationMessage.value = t('solution.submitSuccess')
-  validationClass.value = 'success'
-  
-  setTimeout(() => {
-    showModal.value = false
-    validationMessage.value = ''
-  }, 1000)
+  if (props.imageId) emit('submit', props.imageId, trimmedInput)
+  flash(t('solution.submitSuccess'), 'success')
+  setTimeout(close, 900)
 }
 
-// Watch for external changes to existingAnswer
-watch(() => props.existingAnswer, (newAnswer) => {
-  if (showModal.value && newAnswer) {
-    solutionInput.value = newAnswer
+// Another image selected in the roll: start from that image's answer
+watch(() => props.imageId, () => {
+  if (open.value) {
+    solutionInput.value = props.existingAnswer || ''
+    validationMessage.value = ''
   }
 })
 </script>
 
 <style scoped>
-.solution-btn {
+/* Sits centred just above the thumbnail roll (130px + 2px border) */
+.solution-pill {
   position: fixed;
-  top: 20px;
-  left: 20px;
-  background: var(--color-success);
-  color: var(--color-white);
-  border: none;
-  padding: var(--spacing-md) var(--spacing-2xl);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-bold);
-  cursor: pointer;
-  box-shadow: var(--shadow-success);
-  transition: var(--transition-all);
+  left: 50%;
+  bottom: 148px;
+  transform: translateX(-50%);
   z-index: 1001;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  width: 190px;
+  border-radius: 26px;
+  transition: width 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.1), background 0.25s, box-shadow 0.25s;
+  cursor: pointer;
 }
 
-.solution-btn:hover {
-  background: var(--color-success-dark);
-  box-shadow: var(--shadow-success-hover);
-  transform: translateY(-2px);
+.solution-pill.open {
+  width: min(440px, calc(100vw - 32px));
+  cursor: default;
+  padding: 6px 6px 6px 20px;
 }
 
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--bg-overlay);
+.solution-pill.shake {
+  animation: shake 0.35s;
+}
+
+@keyframes shake {
+  25% { transform: translateX(calc(-50% - 8px)); }
+  75% { transform: translateX(calc(-50% + 8px)); }
+}
+
+.pill-label {
+  flex: 1;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 2000;
-}
-
-.modal {
-  background: var(--color-white);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  width: 90%;
-  max-width: 400px;
-  overflow: hidden;
-  animation: slideUp 0.3s ease;
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px;
-  border-bottom: 1px solid var(--color-gray-lightest);
-}
-
-.modal-header h2 {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  color: var(--color-dark);
-}
-
-.modal-close {
+  gap: 8px;
   background: none;
   border: none;
-  font-size: 24px;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
   cursor: pointer;
-  color: var(--color-gray-light);
-  transition: var(--transition-base);
+  white-space: nowrap;
+  overflow: hidden;
+  text-transform: none;
 }
 
-.modal-close:hover {
-  color: var(--color-dark);
-}
-
-.modal-content {
-  padding: 20px;
-}
-
-.expected-length {
-  margin-bottom: var(--spacing-sm);
-  font-size: var(--font-size-sm);
-  color: var(--color-gray);
-  font-weight: var(--font-weight-medium);
-}
-
-.input-wrapper {
+.pill-field {
+  flex: 1;
+  min-width: 0;
   position: relative;
   display: flex;
   align-items: center;
+  height: 100%;
 }
 
-.solution-input {
+.pill-field input {
   width: 100%;
-  padding: var(--spacing-md);
-  border: 2px solid var(--color-gray-lightest);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-base);
-  box-sizing: border-box;
-  transition: var(--transition-base);
+  background: transparent;
+  border: none;
+  outline: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.solution-input:focus {
-  outline: none;
-  border-color: var(--color-success);
+.pill-field input::placeholder {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  opacity: 0.6;
 }
 
-.clear-btn {
-  position: absolute;
-  right: var(--spacing-sm);
-  background: var(--color-bg-lighter);
+.pill-check {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin-left: 8px;
   border: none;
-  border-radius: var(--radius-pill);
-  padding: 6px var(--spacing-md);
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: var(--color-gray);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  transition: var(--transition-all);
-  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s, background 0.2s;
 }
 
-.clear-btn:hover {
-  background: var(--color-gray-lightest);
-  color: var(--color-dark);
-  box-shadow: var(--shadow-base);
-  transform: translateY(-1px);
+.pill-check:active {
+  transform: scale(0.92);
 }
 
-.validation-message {
-  margin-top: var(--spacing-md);
-  padding: 10px;
-  border-radius: var(--radius-md);
-  text-align: center;
-  font-weight: var(--font-weight-medium);
+.pill-message {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 6px 14px;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  pointer-events: none;
 }
 
-.validation-message.success {
-  background: var(--color-success-bg);
-  color: var(--color-success-darker);
-}
+.pill-message.success { background: var(--color-success); color: #fff; }
+.pill-message.error { background: var(--color-danger); color: #fff; }
 
-.validation-message.error {
-  background: var(--color-danger-light-bg);
-  color: var(--color-danger-darker);
-}
+.msg-enter-active, .msg-leave-active { transition: opacity 0.2s, transform 0.2s; }
+.msg-enter-from, .msg-leave-to { opacity: 0; transform: translate(-50%, 6px); }
 
-.modal-footer {
+.visually-hidden-input { position: absolute; inset: 0; opacity: 0; caret-color: transparent; }
+.letter-boxes { display: flex; gap: 4px; margin: 0 auto; pointer-events: none; }
+.letter-box {
+  width: clamp(18px, 6.5vw, 28px);
+  height: 34px;
+  border-bottom: 3px solid #cfcfcf;
   display: flex;
-  gap: 10px;
-  padding: 20px;
-  border-top: 1px solid var(--color-gray-lightest);
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  text-transform: uppercase;
 }
+.letter-box.filled { border-color: var(--color-success); }
+.letter-box.cursor { border-color: var(--color-dark); }
 
-.btn {
-  padding: var(--spacing-md) var(--spacing-2xl);
-  border: none;
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-bold);
-  cursor: pointer;
-  transition: var(--transition-all);
-  box-shadow: var(--shadow-base);
+/* Light pill with a green outline */
+.solution-pill {
+  background: #fff;
+  color: var(--color-success-dark, #2e7d32);
+  border: 2px solid var(--color-success);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
 }
-
-.btn:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-.btn-cancel {
-  background: var(--color-bg-lighter);
-  color: var(--color-dark);
-  box-shadow: var(--shadow-sm);
-}
-
-.btn-cancel:hover {
-  background: var(--color-gray-lightest);
-}
-
-.btn-submit {
+.solution-pill.open { color: var(--color-dark); padding-left: 12px; }
+/* Underline only when there are no letter boxes (unknown length) */
+.solution-pill.open .pill-field:not(:has(.letter-boxes))::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  height: 2px;
   background: var(--color-success);
-  color: var(--color-white);
-  box-shadow: var(--shadow-success);
+  opacity: 0.5;
 }
+.pill-check { background: #fff; color: var(--color-success); border: 2px solid var(--color-success); }
+.pill-check:hover { background: var(--color-success); color: #fff; }
 
-.btn-submit:hover {
-  background: var(--color-success-dark);
-  box-shadow: var(--shadow-success-hover);
-}
 </style>

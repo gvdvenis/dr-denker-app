@@ -65,34 +65,34 @@ onMounted(async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px;
-  border-bottom: 2px solid var(--color-gray-lightest);
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid var(--color-gray-lightest);
   background: var(--color-bg-light);
 }
 
 .story-header h2 {
   margin: 0;
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-base);
   color: var(--color-dark);
 }
 
+/* Plain dark cross in the light header */
 .close-btn {
-  background: var(--color-danger);
-  color: var(--color-white);
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  color: var(--color-gray);
   border: none;
-  padding: var(--spacing-md) var(--spacing-2xl);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-bold);
+  border-radius: 50%;
+  font-size: 24px;
+  line-height: 1;
   cursor: pointer;
-  box-shadow: var(--shadow-danger);
   transition: var(--transition-all);
 }
 
 .close-btn:hover {
-  background: var(--color-danger-dark);
-  box-shadow: var(--shadow-danger-hover);
-  transform: translateY(-2px);
+  color: var(--color-dark);
+  background: var(--color-gray-lightest);
 }
 
 .story-content {

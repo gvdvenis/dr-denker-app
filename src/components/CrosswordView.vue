@@ -138,35 +138,34 @@ const maxTotalBoxes = computed(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px;
-  border-bottom: 2px solid var(--color-gray-lightest);
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid var(--color-gray-lightest);
   background: var(--color-bg-light);
 }
 
 .crossword-header h2 {
   margin: 0;
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-base);
   color: var(--color-dark);
 }
 
+/* Plain dark cross in the light header */
 .close-btn {
-  background: var(--color-danger);
-  color: var(--color-white);
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  color: var(--color-gray);
   border: none;
-  padding: var(--spacing-md) var(--spacing-2xl);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-bold);
+  border-radius: 50%;
+  font-size: 24px;
+  line-height: 1;
   cursor: pointer;
-  box-shadow: var(--shadow-danger);
   transition: var(--transition-all);
-  z-index: 1001;
 }
 
 .close-btn:hover {
-  background: var(--color-danger-dark);
-  box-shadow: var(--shadow-danger-hover);
-  transform: translateY(-2px);
+  color: var(--color-dark);
+  background: var(--color-gray-lightest);
 }
 
 .crossword-content {
@@ -241,14 +240,14 @@ const maxTotalBoxes = computed(() => {
 }
 
 .crossword-footer {
-  padding: var(--spacing-lg) 20px;
-  border-top: 2px solid var(--color-gray-lightest);
+  padding: 6px 16px;
+  border-top: 1px solid var(--color-gray-lightest);
   background: var(--color-bg-light);
 }
 
 .progress-info {
   text-align: center;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-sm);
   font-weight: 600;
   color: var(--color-gray);
 }
@@ -263,19 +262,6 @@ const maxTotalBoxes = computed(() => {
     border-radius: 0;
     max-height: 100dvh;
     height: 100dvh;
-  }
-  
-  .crossword-header {
-    padding: 12px;
-  }
-  
-  .crossword-header h2 {
-    font-size: 18px;
-  }
-  
-  .close-btn {
-    padding: 8px 16px;
-    font-size: 14px;
   }
   
   .crossword-content {
@@ -314,13 +300,6 @@ const maxTotalBoxes = computed(() => {
     border-width: 1px;
   }
   
-  .crossword-footer {
-    padding: 10px;
-  }
-  
-  .progress-info {
-    font-size: 14px;
-  }
 }
 
 @media (max-width: 480px) {

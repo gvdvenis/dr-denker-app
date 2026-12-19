@@ -143,27 +143,28 @@ watch(() => props.imageId, () => {
   z-index: 1000;
 }
 
+/* Plain white cross on the black view */
 .close-btn {
   position: absolute;
-  top: 20px;
-  right: 20px;
-  background: var(--color-danger);
+  top: 12px;
+  right: 12px;
+  width: 48px;
+  height: 48px;
+  background: transparent;
   color: var(--color-white);
   border: none;
-  padding: var(--spacing-md) var(--spacing-2xl);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-bold);
+  font-size: 28px;
+  line-height: 1;
   cursor: pointer;
-  box-shadow: var(--shadow-danger);
-  transition: var(--transition-all);
+  opacity: 0.85;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  transition: opacity 0.2s, transform 0.2s;
   z-index: 1001;
 }
 
 .close-btn:hover {
-  background: var(--color-danger-dark);
-  box-shadow: var(--shadow-danger-hover);
-  transform: translateY(-2px);
+  opacity: 1;
+  transform: scale(1.1);
 }
 
 .zoom-container {
