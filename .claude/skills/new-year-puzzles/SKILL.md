@@ -37,7 +37,7 @@ The same page carries Dr. Denker's story and the "Wat moet u doen?" / "Oplossen 
 ## 5. Year bumps
 
 - `src/locales/nl.json`: the year in `meta.title` and `meta.description`.
-- `src/composables/useLocalStorage.ts`: `STORAGE_KEY` becomes `dr-denker-solutions-{YEAR}`, so last year's saved answers don't appear in the new grid.
+- `src/composables/useLocalStorage.ts`: `STORAGE_KEY` becomes `dr-denker-solutions-{YEAR}`, so last year's saved answers don't appear in the new grid. Change it only for a new edition: a fix release within the same edition keeps the key, so players keep their answers through the reload.
 
 **Done when** `git grep` for last year's number finds nothing player-facing.
 
