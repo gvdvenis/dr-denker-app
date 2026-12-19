@@ -13,8 +13,10 @@
       @pointercancel="onUp"
       @wheel.prevent="onWheel"
     >
-      <TransitionGroup name="image-fade">
-        <div :key="imageId" class="image-wrapper" :style="wrapperStyle">
+      <!-- Previous/next slide in from the side; a thumbnail pick fades -->
+      <TransitionGroup :name="slideDir ? (slideDir > 0 ? 'slide-next' : 'slide-prev') : 'image-fade'">
+        <div :key="imageId" class="slide">
+        <div class="image-wrapper" :style="wrapperStyle">
           <img
             draggable="false"
             :src="`/dr-denker-app/images/${imageId}.webp`"
@@ -34,6 +36,7 @@
               {{ characterCount }}
             </div>
           </div>
+        </div>
         </div>
       </TransitionGroup>
 
@@ -97,9 +100,14 @@ const PILL_SPACE = 72
 const goBack = () => emit('close')
 
 // Previous/next with wrap-around, like the looping thumbnail roll
-const step = (d: number) => emit('changeImage', ((props.imageId - 1 + d + IMAGE_COUNT) % IMAGE_COUNT) + 1)
+const slideDir = ref(0)
+const step = (d: number) => {
+  slideDir.value = d
+  emit('changeImage', ((props.imageId - 1 + d + IMAGE_COUNT) % IMAGE_COUNT) + 1)
+}
 
 const changeImage = (imageId: number) => {
+  slideDir.value = 0
   emit('changeImage', imageId)
   reset()
 }
@@ -320,6 +328,19 @@ watch(() => props.imageId, reset)
 .image-fade-leave-active {
   position: absolute;
 }
+
+.slide {
+  position: absolute;
+  inset: 0;
+}
+
+/* The old picture leaves from wherever the finger let go (its inline swipe offset stays) */
+.slide-next-enter-active, .slide-next-leave-active,
+.slide-prev-enter-active, .slide-prev-leave-active {
+  transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.slide-next-enter-from, .slide-prev-leave-to { transform: translateX(100%); }
+.slide-next-leave-to, .slide-prev-enter-from { transform: translateX(-100%); }
 
 .image-wrapper {
   position: absolute;
