@@ -43,5 +43,12 @@
     "title": "Het verhaal",
     "close": "Sluit verhaal",
     "loadError": "Het verhaal kon niet worden geladen."
+  },
+  "install": {
+    "title": "Installeer Dr. Denker",
+    "prompt": "Speel vanaf je startscherm, ook offline.",
+    "button": "Installeren",
+    "ios": "Tik op Deel (het vierkantje met pijl) en kies 'Zet op beginscherm'.",
+    "manual": "Open deze pagina in Chrome of Safari en kies in het browsermenu 'App installeren' of 'Toevoegen aan startscherm'."
   }
 }

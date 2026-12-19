@@ -29,12 +29,12 @@ export default defineConfig({
           }
         ]
       },
-      includeAssets: ['brain-favicon.svg', 'images/*.webp', 'images/*.png', 'answers.json'],
+      includeAssets: ['images/*.webp', 'images/*.png', 'answers.json'],
       manifest: {
         name: 'Dr. Denker Image Puzzle',
         short_name: 'Dr. Denker',
         description: 'Dr. Denker Interactive Image Puzzle',
-        theme_color: '#4CAF50',
+        theme_color: '#000000',
         background_color: '#f5f5f5',
         display: 'standalone',
         orientation: 'any',

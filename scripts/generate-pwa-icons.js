@@ -6,7 +6,7 @@ import { dirname, join } from 'path'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 
-const SOURCE_SVG = join(__dirname, '..', 'public', 'brain-favicon.svg')
+const SOURCE_SVG = join(__dirname, 'icon-source.png') // 1024px, white background
 const OUTPUT_DIR = join(__dirname, '..', 'public', 'icons')
 
 // Icon sizes for PWA
@@ -14,10 +14,10 @@ const STANDARD_SIZES = [72, 96, 128, 144, 152, 192, 384, 512]
 const MASKABLE_SIZES = [192, 512]
 
 // Theme color for maskable icon background
-const THEME_COLOR = { r: 76, g: 175, b: 80, alpha: 1 } // #4CAF50
+const THEME_COLOR = { r: 255, g: 255, b: 255, alpha: 1 } // white, matches the source background
 
 async function generateIcons() {
-  console.log('🎨 Generating PWA icons from brain-favicon.svg...\n')
+  console.log('🎨 Generating PWA icons from icon-source.png...\n')
 
   // Create output directory if it doesn't exist
   try {
@@ -35,7 +35,7 @@ async function generateIcons() {
     await sharp(SOURCE_SVG)
       .resize(size, size, { 
         fit: 'contain',
-        background: { r: 255, g: 255, b: 255, alpha: 0 }
+        background: THEME_COLOR
       })
       .png({ quality: 100, compressionLevel: 9 })
       .toFile(outputPath)
@@ -54,7 +54,7 @@ async function generateIcons() {
     await sharp(SOURCE_SVG)
       .resize(innerSize, innerSize, { 
         fit: 'contain',
-        background: { r: 255, g: 255, b: 255, alpha: 0 }
+        background: THEME_COLOR
       })
       .extend({
         top: padding,

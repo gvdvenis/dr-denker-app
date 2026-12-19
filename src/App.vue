@@ -6,6 +6,7 @@ import ImageZoomView from './components/ImageZoomView.vue'
 import CrosswordView from './components/CrosswordView.vue'
 import StoryView from './components/StoryView.vue'
 import UpdateToast from './components/UpdateToast.vue'
+import InstallPrompt from './components/InstallPrompt.vue'
 import { usePuzzleData } from './composables/usePuzzleData'
 import { useLocalStorage } from './composables/useLocalStorage'
 
@@ -118,6 +119,8 @@ onMounted(async () => {
   <Transition name="zoom-fade">
     <StoryView v-if="showStory" @close="showStory = false" />
   </Transition>
+
+  <InstallPrompt />
 
   <!-- Toast for PWA updates -->
   <UpdateToast ref="updateToast" />

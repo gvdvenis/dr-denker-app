@@ -43,5 +43,12 @@
     "title": "The story",
     "close": "Close story",
     "loadError": "The story could not be loaded."
+  },
+  "install": {
+    "title": "Install Dr. Denker",
+    "prompt": "Play from your home screen, also offline.",
+    "button": "Install",
+    "ios": "Tap Share (the square with the arrow), then 'Add to Home Screen'.",
+    "manual": "Open this page in Chrome or Safari, then choose 'Install app' or 'Add to Home Screen' in the browser menu."
   }
 }

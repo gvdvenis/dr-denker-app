@@ -1,6 +1,8 @@
 # Dr. Denker Image Puzzle Web App
 
-🎮 **[Live Demo](https://gvdvenis.github.io/dr-denker-app/)**
+🎮 **[Speel / installeer de app](https://gvdvenis.github.io/dr-denker-app/?install)**: `https://gvdvenis.github.io/dr-denker-app/?install`
+
+Open the link on your phone and the app offers to install itself: an *Installeren* button in Chrome, Edge and Samsung Internet; step-by-step instructions on iPhone/iPad (Share → *Zet op beginscherm*). Opened inside WhatsApp's own browser, it explains how to open the page in Chrome or Safari first. The same link is the one to share on WhatsApp and other socials: it shows a preview card with the Dr. Denker icon.
 
 A Vue 3 + Vite-based interactive image puzzle web application with smooth animations, zoom/pan capabilities, and an elegant thumbnail carousel.
 

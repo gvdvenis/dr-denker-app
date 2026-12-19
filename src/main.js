@@ -3,6 +3,13 @@ import './style.css'
 import App from './App.vue'
 import i18n from './locales'
 
+// Chrome can offer installation before the app mounts: keep the event for InstallPrompt.vue
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault()
+  window.__installPrompt = e
+  window.dispatchEvent(new Event('installprompt-ready'))
+})
+
 const app = createApp(App)
 app.use(i18n)
 const vm = app.mount('#app')
