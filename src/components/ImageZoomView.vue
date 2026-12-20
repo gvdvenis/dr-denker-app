@@ -51,12 +51,16 @@
       >{{ d < 0 ? '‹' : '›' }}</button>
     </div>
 
-    <ThumbnailCarousel
-      :current-image="imageId"
-      :solved-images="solvedImages"
-      :highlight-letters="highlightLetters"
-      @select="changeImage"
-    />
+    <!-- The tips tab rests on the thumbnail strip -->
+    <div class="strip">
+      <TipsSheet ref="tipsSheet" :image-id="imageId" />
+      <ThumbnailCarousel
+        :current-image="imageId"
+        :solved-images="solvedImages"
+        :highlight-letters="highlightLetters"
+        @select="changeImage"
+      />
+    </div>
 
     <SolutionButton 
       :image-id="imageId"
@@ -71,6 +75,7 @@
 import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import ThumbnailCarousel from './ThumbnailCarousel.vue'
 import SolutionButton from './SolutionButton.vue'
+import TipsSheet from './TipsSheet.vue'
 
 interface Props {
   imageId: number
@@ -90,6 +95,7 @@ interface Emits {
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
 const zoomElement = ref<HTMLDivElement>()
+const tipsSheet = ref<InstanceType<typeof TipsSheet>>()
 
 const IMAGE_COUNT = 40
 const MAX_ZOOM = 5
@@ -253,6 +259,11 @@ const onWheel = (e: WheelEvent) => {
 // Esc/Backspace close the view, arrow keys browse; inside the answer input keys only edit the answer
 const onKey = (e: KeyboardEvent) => {
   if (e.target instanceof HTMLInputElement) return
+  // With the tips open, Esc/Backspace close only the tips and the arrows stay put
+  if (tipsSheet.value?.open) {
+    if (e.key === 'Escape' || e.key === 'Backspace') tipsSheet.value.open = false
+    return
+  }
   if (e.key === 'Escape' || e.key === 'Backspace') goBack()
   else if (e.key === 'ArrowLeft') step(-1)
   else if (e.key === 'ArrowRight') step(1)
@@ -324,6 +335,11 @@ watch(() => props.imageId, reset)
 .close-btn:hover {
   opacity: 1;
   transform: scale(1.1);
+}
+
+.strip {
+  position: relative;
+  flex-shrink: 0;
 }
 
 .zoom-container {

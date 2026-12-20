@@ -5,6 +5,7 @@ import PuzzleGrid from './components/PuzzleGrid.vue'
 import ImageZoomView from './components/ImageZoomView.vue'
 import CrosswordView from './components/CrosswordView.vue'
 import StoryView from './components/StoryView.vue'
+import TipsView from './components/TipsView.vue'
 import UpdateToast from './components/UpdateToast.vue'
 import InstallPrompt from './components/InstallPrompt.vue'
 import { usePuzzleData } from './composables/usePuzzleData'
@@ -16,6 +17,7 @@ const showZoom = ref(false)
 const selectedImageId = ref(1)
 const showCrossword = ref(false)
 const showStory = ref(false)
+const showTips = ref(false)
 
 // Load puzzle data and solutions
 const { puzzleData, loadPuzzleData, getPuzzleAnswer } = usePuzzleData()
@@ -103,6 +105,7 @@ onMounted(async () => {
     :highlight-letters="highlightLetters"    @select-image="openZoom"
     @open-crossword="openCrossword"
     @open-story="showStory = true"
+    @open-tips="showTips = true"
   />
   
   <Transition name="zoom-fade">
@@ -129,6 +132,10 @@ onMounted(async () => {
     />
   </Transition>
   
+  <Transition name="zoom-fade">
+    <TipsView v-if="showTips" @close="showTips = false" @select-image="showTips = false; openZoom($event)" />
+  </Transition>
+
   <Transition name="zoom-fade">
     <StoryView v-if="showStory" @close="showStory = false" />
   </Transition>

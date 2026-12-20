@@ -81,6 +81,14 @@ npm run dev
 
 The app will be available at `http://localhost:5173/dr-denker-app/`
 
+Forum tips from roderik.net (the tips tab and the tips page) come from `public/forum-tips.json`. Fetch a fresh copy with:
+
+```bash
+npm run tips
+```
+
+In production the deploy workflow fetches it before each build, and `.github/workflows/refresh-tips.yml` refreshes it on GitHub Pages every 30 minutes in December and January.
+
 ### Build
 
 Build for production:

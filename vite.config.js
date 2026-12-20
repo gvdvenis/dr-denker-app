@@ -34,9 +34,15 @@ export default defineConfig({
       registerType: 'autoUpdate',
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,json}'],
-        globIgnores: ['version.json'], // must always come from the network
+        globIgnores: ['version.json', 'forum-tips.json'], // must always come from the network (tips: network first, below)
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5MB limit for large images
         runtimeCaching: [
+          {
+            // Refreshed on the server between releases; the last copy still works offline
+            urlPattern: /\/forum-tips\.json$/,
+            handler: 'NetworkFirst',
+            options: { cacheName: 'forum-tips', networkTimeoutSeconds: 5 }
+          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'CacheFirst',

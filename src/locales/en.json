@@ -6,7 +6,8 @@
   "puzzleGrid": {
     "openCrossword": "Open crossword view",
     "openStory": "Read Dr. Denker's story",
-    "puzzlePiece": "Puzzle piece {index}"
+    "puzzlePiece": "Puzzle piece {index}",
+    "openTips": "Tips from roderik.net"
   },
   "imageZoom": {
     "close": "Close zoom view",
@@ -52,5 +53,23 @@
     "button": "Install",
     "ios": "Tap Share (the square with the arrow), then 'Add to Home Screen'.",
     "manual": "Open this page in Chrome or Safari, then choose 'Install app' or 'Add to Home Screen' in the browser menu."
+  },
+  "tips": {
+    "open": "Open tips",
+    "close": "Close tips",
+    "title": "Tips for puzzle {imageId}",
+    "pageTitle": "Tips from roderik.net",
+    "puzzle": "Puzzle {n}",
+    "count": "{n} tip | {n} tips",
+    "replies": "{n} reply | {n} replies",
+    "hideReplies": "Hide replies",
+    "reply": "Reply",
+    "anonymous": "anonymous",
+    "loading": "Loading…",
+    "none": "No tips for this puzzle yet.",
+    "ask": "Ask for a hint on roderik.net",
+    "askNote": "Pick Rebusnummer {imageId} there, and your question shows up here.",
+    "goTo": "Go to",
+    "wholeForum": "Whole forum on roderik.net"
   }
 }

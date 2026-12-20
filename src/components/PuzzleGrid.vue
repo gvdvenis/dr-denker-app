@@ -1,22 +1,30 @@
 <template>
   <div class="puzzle-grid">
-    <button class="crossword-fab" @click="openCrossword" :aria-label="$t('puzzleGrid.openCrossword')">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="3" y="3" width="18" height="18" rx="2"/>
-        <line x1="9" y1="3" x2="9" y2="21"/>
-        <line x1="15" y1="3" x2="15" y2="21"/>
-        <line x1="3" y1="9" x2="21" y2="9"/>
-        <line x1="3" y1="15" x2="21" y2="15"/>
-      </svg>
-    </button>
+    <!-- Top bar; slides away while scrolling down so it never sits on the pictures for long -->
+    <header :class="['top-bar', { hidden: barHidden }]">
+      <!-- Bound, so the build leaves the public path alone -->
+      <img class="logo" :src="'/dr-denker-app/icons/icon-96x96.png'" alt="" />
+      <h1>Dr. Denker {{ EDITION }}</h1>
+      <button class="bar-btn" @click="openCrossword" :aria-label="$t('puzzleGrid.openCrossword')" :title="$t('puzzleGrid.openCrossword')">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <line x1="9" y1="3" x2="9" y2="21"/>
+          <line x1="15" y1="3" x2="15" y2="21"/>
+          <line x1="3" y1="9" x2="21" y2="9"/>
+          <line x1="3" y1="15" x2="21" y2="15"/>
+        </svg>
+      </button>
+      <button class="bar-btn" @click="emit('openStory')" :aria-label="$t('puzzleGrid.openStory')" :title="$t('puzzleGrid.openStory')">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/>
+          <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>
+        </svg>
+      </button>
+      <button class="bar-btn" @click="emit('openTips')" :aria-label="$t('puzzleGrid.openTips')" :title="$t('puzzleGrid.openTips')">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </button>
+    </header>
 
-    <button class="crossword-fab story-fab" @click="emit('openStory')" :aria-label="$t('puzzleGrid.openStory')" :title="$t('puzzleGrid.openStory')">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/>
-        <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>
-      </svg>
-    </button>
-    
     <div class="grid-container">
       <div
         v-for="index in 40"
@@ -47,6 +55,8 @@
 </template>
 
 <script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue'
+import { EDITION } from '../edition'
 interface Props {
   characterCounts?: number[]
   highlightLetters?: Record<number, string>
@@ -58,6 +68,7 @@ interface Emits {
   selectImage: [imageId: number]
   openCrossword: []
   openStory: []
+  openTips: []
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -76,6 +87,16 @@ const selectImage = (index: number) => {
 const openCrossword = () => {
   emit('openCrossword')
 }
+
+// Hide the bar while scrolling down, show it again on any scroll up
+const barHidden = ref(false)
+let lastY = 0
+const onScroll = () => {
+  barHidden.value = scrollY > lastY && scrollY > 60
+  lastY = scrollY
+}
+onMounted(() => addEventListener('scroll', onScroll, { passive: true }))
+onUnmounted(() => removeEventListener('scroll', onScroll))
 </script>
 
 <style scoped>
@@ -90,44 +111,68 @@ const openCrossword = () => {
   position: relative;
 }
 
-.crossword-fab {
+.top-bar {
   position: fixed;
-  top: 1.25rem;
-  right: 1.25rem;
-  width: 3.5rem;
-  height: 3.5rem;
-  background: var(--color-info);
-  color: var(--color-white);
-  border: none;
-  border-radius: var(--radius-circle);
-  cursor: pointer;
-  box-shadow: var(--shadow-info);
-  transition: var(--transition-all);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--top-bar-height);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 12px;
+  background: var(--color-white);
+  box-shadow: var(--shadow-sm);
   z-index: 100;
+  transition: transform 0.25s ease;
+}
+
+.top-bar.hidden {
+  transform: translateY(-100%);
+}
+
+.logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  margin-right: 6px;
+}
+
+.top-bar h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-dark);
+}
+
+.bar-btn {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  color: var(--color-info-dark);
+  border-radius: var(--radius-md);
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .crossword-fab:hover {
-    background: var(--color-info-dark);
-    box-shadow: var(--shadow-info-hover);
-    transform: translateY(-0.125rem) scale(1.05);
+  .bar-btn:hover {
+    background: var(--color-bg-light);
   }
 }
 
-/* Story button: same look as the crossword button, stacked below it */
-.crossword-fab.story-fab {
-  top: 5.5rem;
+.bar-btn svg {
+  width: 1.6rem;
+  height: 1.6rem;
 }
 
-.crossword-fab svg {
-  width: 1.75rem;
-  height: 1.75rem;
-}
-
+/* Room for the top bar above the first row */
 .grid-container {
+  margin-top: var(--top-bar-height);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 0.5rem;

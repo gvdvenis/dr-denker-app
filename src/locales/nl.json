@@ -6,7 +6,8 @@
   "puzzleGrid": {
     "openCrossword": "Open oplossingenoverzicht",
     "openStory": "Lees het verhaal van Dr. Denker",
-    "puzzlePiece": "Puzzelnummer {index}"
+    "puzzlePiece": "Puzzelnummer {index}",
+    "openTips": "Tips van roderik.net"
   },
   "imageZoom": {
     "close": "Sluit detailweergave",
@@ -52,5 +53,23 @@
     "button": "Installeren",
     "ios": "Tik op Deel (het vierkantje met pijl) en kies 'Zet op beginscherm'.",
     "manual": "Open deze pagina in Chrome of Safari en kies in het browsermenu 'App installeren' of 'Toevoegen aan startscherm'."
+  },
+  "tips": {
+    "open": "Open tips",
+    "close": "Sluit tips",
+    "title": "Tips voor puzzel {imageId}",
+    "pageTitle": "Tips van roderik.net",
+    "puzzle": "Puzzel {n}",
+    "count": "{n} tip | {n} tips",
+    "replies": "{n} reactie | {n} reacties",
+    "hideReplies": "Verberg reacties",
+    "reply": "Reageer",
+    "anonymous": "anoniem",
+    "loading": "Laden…",
+    "none": "Nog geen tips voor deze puzzel.",
+    "ask": "Vraag een hint op roderik.net",
+    "askNote": "Kies daar Rebusnummer {imageId}, dan komt je vraag hier terecht.",
+    "goTo": "Ga naar",
+    "wholeForum": "Hele forum op roderik.net"
   }
 }

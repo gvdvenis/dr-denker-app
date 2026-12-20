@@ -83,6 +83,9 @@
   --font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   --font-size-sm: 14px;
   --font-size-base: 16px;
+
+  /* Home screen top bar */
+  --top-bar-height: 52px;
   --font-size-lg: 20px;
   --font-size-xl: 24px;
   --font-weight-normal: 400;

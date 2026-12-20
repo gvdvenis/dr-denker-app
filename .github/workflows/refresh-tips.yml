@@ -1,0 +1,35 @@
+name: Refresh forum tips
+
+# Puts a fresh forum-tips.json on GitHub Pages without rebuilding the app, so users get
+# new tips without an "update available" message. Only in the puzzle season (December, January).
+on:
+  schedule:
+    - cron: '*/30 * * 12,1 *'
+  workflow_dispatch:
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch forum tips
+        run: mkdir -p tips-out && node scripts/scrape-forum-tips.mjs tips-out/forum-tips.json
+
+      - name: Publish to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./tips-out
+          keep_files: true
+          commit_message: Refresh forum tips
