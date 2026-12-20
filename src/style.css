@@ -86,6 +86,23 @@
 
   /* Home screen top bar */
   --top-bar-height: 52px;
+  /* Space the floating toolbar takes at the bottom of the home screen */
+  --dock-clearance: calc(72px + env(safe-area-inset-bottom));
+}
+
+/* No browser scrollbars anywhere; scrolling boxes use ScrollArea for their cues */
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  :root {
+    --dock-clearance: 88px;
+  }
   --font-size-lg: 20px;
   --font-size-xl: 24px;
   --font-weight-normal: 400;

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Inloggen bevestigen – Dr. Denker</title>
+  <link rel="icon" href="/dr-denker-app/icons/icon-96x96.png" />
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f5f5f5; color: #212121;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    main { width: min(360px, calc(100vw - 32px)); padding: 28px 24px; background: #fff; border-radius: 18px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); text-align: center; }
+    img { width: 72px; height: 72px; }
+    h1 { font-size: 20px; margin: 8px 0 12px; }
+    p { line-height: 1.5; margin: 0 0 18px; }
+    button, .back { display: inline-block; border: none; border-radius: 24px; padding: 14px 28px; font: inherit;
+      font-weight: 700; cursor: pointer; text-decoration: none; }
+    button { background: #2196F3; color: #fff; }
+    button:disabled { opacity: 0.6; cursor: default; }
+    .back { background: none; color: #1976D2; padding: 6px; }
+    .ok { font-size: 44px; color: #4CAF50; line-height: 1; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/dr-denker-app/icons/icon-192x192.png" alt="" />
+    <!-- A button, not an automatic approval: mail scanners that open links must not sign anyone in -->
+    <section id="ready">
+      <h1>Inloggen bij Dr. Denker</h1>
+      <p>Klik op de knop om in te loggen op het apparaat waar je de code hebt aangevraagd.</p>
+      <button id="confirm">Inloggen bevestigen</button>
+    </section>
+    <section id="done" hidden>
+      <div class="ok">✓</div>
+      <h1>Gelukt!</h1>
+      <p>Je bent nu ingelogd in Dr. Denker. Je kunt dit venster sluiten.</p>
+      <a class="back" href="/dr-denker-app/">Ga terug naar Dr. Denker</a>
+    </section>
+    <section id="error" hidden>
+      <h1>Dat lukte niet</h1>
+      <p id="why">Deze link is verlopen of al gebruikt. Vraag in Dr. Denker een nieuwe mail aan, of vul de code uit de mail in.</p>
+      <a class="back" href="/dr-denker-app/">Naar Dr. Denker</a>
+    </section>
+  </main>
+  <script type="module" src="/src/approve.ts"></script>
+</body>
+</html>

@@ -69,7 +69,50 @@
     "none": "Nog geen tips voor deze puzzel.",
     "ask": "Vraag een hint op roderik.net",
     "askNote": "Kies daar Rebusnummer {imageId}, dan komt je vraag hier terecht.",
-    "goTo": "Ga naar",
-    "wholeForum": "Hele forum op roderik.net"
+    "wholeForum": "Hele forum op roderik.net",
+    "openPuzzle": "Open puzzel {n}"
+  },
+  "offline": {
+    "title": "App offline.",
+    "message": "Tips en andere online onderdelen werken nu beperkt of niet."
+  },
+  "account": {
+    "open": "Account en synchroniseren",
+    "signIn": "Inloggen met e-mail",
+    "signedOut": "Niet ingelogd",
+    "why": "Log in met je e-mailadres, dan staan je antwoorden op al je apparaten.",
+    "pickName": "Andere naam kiezen",
+    "signOut": "Afmelden op dit apparaat",
+    "hint": "Nieuw: speel verder op je telefoon, tablet of computer. Log in en je antwoorden gaan mee.",
+    "state": {
+      "ok": "Antwoorden bijgewerkt op al je apparaten",
+      "sync": "Antwoorden versturen…",
+      "off": "Offline: je antwoorden gaan mee zodra je weer online bent"
+    }
+  },
+  "signIn": {
+    "title": "Inloggen",
+    "intro": "Vul je e-mailadres in. We sturen je een code van 6 cijfers; daarmee log je in. Een wachtwoord heb je niet nodig.",
+    "emailPlaceholder": "jouw{'@'}e-mailadres.nl",
+    "send": "Stuur code",
+    "sending": "Versturen…",
+    "codeTitle": "Check je mail",
+    "codeIntro": "We hebben een mail gestuurd naar {email}. Klik op de knop in die mail, dan log je hier vanzelf in. Of vul de code uit de mail in. Zie je niets? Kijk ook bij spam.",
+    "verify": "Inloggen",
+    "otherEmail": "Ander e-mailadres",
+    "resend": "Stuur opnieuw",
+    "resendIn": "Opnieuw sturen kan over {s} s",
+    "errOffline": "Geen verbinding. Probeer het opnieuw als je weer online bent.",
+    "errTooMany": "Er zijn net te veel codes verstuurd. Probeer het over een paar minuten opnieuw.",
+    "errCode": "Deze code klopt niet of is verlopen. Kijk of je de nieuwste mail gebruikt.",
+    "errEmail": "Dit e-mailadres lijkt niet te kloppen.",
+    "errOther": "Er ging iets mis. Probeer het opnieuw."
+  },
+  "name": {
+    "title": "Kies je naam",
+    "label": "Je naam",
+    "roll": "Verras me",
+    "save": "Dit ben ik",
+    "empty": "Vul eerst een naam in"
   }
 }

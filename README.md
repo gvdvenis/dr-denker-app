@@ -81,13 +81,11 @@ npm run dev
 
 The app will be available at `http://localhost:5173/dr-denker-app/`
 
-Forum tips from roderik.net (the tips tab and the tips page) come from `public/forum-tips.json`. Fetch a fresh copy with:
+Forum tips from roderik.net (the tips tab and the tips page) come from the `forum_tips` table in Supabase, which the app reads through the `forum_tips_since` function. The Edge Function `supabase/functions/scrape-forum-tips` fills it: every 5 minutes in December and January, but only within 60 minutes of the last tips request (`supabase/migrations/`). Most runs cost roderik.net one cached `304 Not Modified`. Check the scraper against the live forum with:
 
 ```bash
-npm run tips
+node supabase/functions/scrape-forum-tips/scrape.check.ts
 ```
-
-In production the deploy workflow fetches it before each build, and `.github/workflows/refresh-tips.yml` refreshes it on GitHub Pages every 10 minutes in December and January.
 
 ### Build
 

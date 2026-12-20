@@ -34,15 +34,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,json}'],
-        globIgnores: ['version.json', 'forum-tips.json'], // must always come from the network (tips: network first, below)
+        globIgnores: ['version.json'], // must always come from the network
+        // approve.html carries its data in the query string: fetch it, don't answer with the app's index.html
+        navigateFallbackDenylist: [/approve\.html/],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5MB limit for large images
         runtimeCaching: [
-          {
-            // Refreshed on the server between releases; the last copy still works offline
-            urlPattern: /\/forum-tips\.json$/,
-            handler: 'NetworkFirst',
-            options: { cacheName: 'forum-tips', networkTimeoutSeconds: 5 }
-          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'CacheFirst',
@@ -131,6 +127,8 @@ export default defineConfig({
   ],
   base: '/dr-denker-app/',
   build: {
+    // approve.html: the page behind the button in the sign-in e-mail
+    rollupOptions: { input: { main: 'index.html', approve: 'approve.html' } },
     target: 'es2020',
     minify: 'terser'
   },

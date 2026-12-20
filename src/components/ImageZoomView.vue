@@ -51,21 +51,21 @@
       >{{ d < 0 ? '‹' : '›' }}</button>
     </div>
 
-    <!-- The tips tab rests on the thumbnail strip -->
-    <div class="strip">
-      <TipsSheet ref="tipsSheet" :image-id="imageId" />
-      <ThumbnailCarousel
-        :current-image="imageId"
-        :solved-images="solvedImages"
-        :highlight-letters="highlightLetters"
-        @select="changeImage"
-      />
-    </div>
+    <!-- The tips tab hangs from the top: at the bottom the Solution button covers it in landscape -->
+    <TipsSheet ref="tipsSheet" :image-id="imageId" />
+
+    <ThumbnailCarousel
+      :current-image="imageId"
+      :solved-images="solvedImages"
+      :highlight-letters="highlightLetters"
+      @select="changeImage"
+    />
 
     <SolutionButton 
       :image-id="imageId"
       :expected-length="characterCount"
       :existing-answer="existingAnswer"
+      :solution-index="solutionIndex"
       @submit="handleSolutionSubmit"
     />
   </div>
@@ -76,6 +76,7 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import ThumbnailCarousel from './ThumbnailCarousel.vue'
 import SolutionButton from './SolutionButton.vue'
 import TipsSheet from './TipsSheet.vue'
+import { useEscape } from '../composables/useEscape'
 
 interface Props {
   imageId: number
@@ -256,15 +257,17 @@ const onWheel = (e: WheelEvent) => {
   zoomAt(p.x, p.y, k.value * Math.exp(-e.deltaY * 0.0015))
 }
 
-// Esc/Backspace close the view, arrow keys browse; inside the answer input keys only edit the answer
+// Esc closes the view (or first the tips sheet on top of it, see useEscape); Backspace does the same, arrow keys browse.
+// Inside the answer input keys only edit the answer.
+useEscape(goBack)
 const onKey = (e: KeyboardEvent) => {
   if (e.target instanceof HTMLInputElement) return
-  // With the tips open, Esc/Backspace close only the tips and the arrows stay put
+  // With the tips open, Backspace closes only the tips and the arrows stay put
   if (tipsSheet.value?.open) {
-    if (e.key === 'Escape' || e.key === 'Backspace') tipsSheet.value.open = false
+    if (e.key === 'Backspace') tipsSheet.value.open = false
     return
   }
-  if (e.key === 'Escape' || e.key === 'Backspace') goBack()
+  if (e.key === 'Backspace') goBack()
   else if (e.key === 'ArrowLeft') step(-1)
   else if (e.key === 'ArrowRight') step(1)
 }
@@ -307,13 +310,14 @@ watch(() => props.imageId, reset)
   left: 0;
   right: 0;
   bottom: 0;
-  background: #000;
+  /* Same as the thumbnail strip, so the view reads as one surface */
+  background: var(--color-dark);
   display: flex;
   flex-direction: column;
   z-index: 1000;
 }
 
-/* Plain white cross on the black view */
+/* Plain white cross on the dark view */
 .close-btn {
   position: absolute;
   top: 12px;
@@ -335,11 +339,6 @@ watch(() => props.imageId, reset)
 .close-btn:hover {
   opacity: 1;
   transform: scale(1.1);
-}
-
-.strip {
-  position: relative;
-  flex-shrink: 0;
 }
 
 .zoom-container {

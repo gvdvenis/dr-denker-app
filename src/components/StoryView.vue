@@ -6,10 +6,10 @@
         <button class="close-btn" @click="$emit('close')" :aria-label="$t('story.close')">✕</button>
       </div>
 
-      <div class="story-content">
+      <ScrollArea class="story-content">
         <article v-if="html" class="newspaper" lang="nl" v-html="html" />
         <p v-else-if="failed" class="story-error">{{ $t('story.loadError') }}</p>
-      </div>
+      </ScrollArea>
     </div>
   </div>
 </template>
@@ -17,8 +17,11 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { EDITION } from '../edition'
+import ScrollArea from './ScrollArea.vue'
+import { useEscape } from '../composables/useEscape'
 
-defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: [] }>()
+useEscape(() => emit('close'))
 
 const html = ref('')
 const failed = ref(false)
@@ -97,7 +100,6 @@ onMounted(async () => {
 
 .story-content {
   flex: 1;
-  overflow: auto;
   background: #f4efe4;
 }
 

@@ -25,14 +25,14 @@
           :placeholder="expectedLength ? '' : $t('solution.placeholderUnknown')"
           :class="{ 'visually-hidden-input': expectedLength }"
           @keydown.enter.prevent="submitSolution"
-          @keydown.esc="close"
+          @keydown.esc.prevent="close"
         />
         <!-- One box per letter; the real input sits invisibly on top -->
         <span v-if="expectedLength" class="letter-boxes" aria-hidden="true">
           <span
             v-for="i in expectedLength"
             :key="i"
-            :class="['letter-box', { filled: solutionInput[i - 1], cursor: i - 1 === solutionInput.length }]"
+            :class="['letter-box', { filled: solutionInput[i - 1], cursor: i - 1 === solutionInput.length, key: i - 1 === solutionIndex }]"
           >{{ solutionInput[i - 1] || '' }}</span>
         </span>
       </label>
@@ -58,6 +58,7 @@ interface Props {
   imageId?: number
   expectedLength?: number
   existingAnswer?: string
+  solutionIndex?: number // the letter that goes in the answer sheet's highlighted column
 }
 
 interface Emits {
@@ -255,7 +256,7 @@ watch(() => props.imageId, () => {
 .letter-box {
   width: clamp(18px, 6.5vw, 28px);
   height: 34px;
-  border-bottom: 3px solid #cfcfcf;
+  border-bottom: 3px solid var(--color-success);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -263,6 +264,8 @@ watch(() => props.imageId, () => {
   font-size: 1.1rem;
   text-transform: uppercase;
 }
+/* The answer sheet's letter: a full box instead of only the line */
+.letter-box.key { border: 3px solid var(--color-success); border-radius: 4px; }
 .letter-box.filled { border-color: var(--color-success); }
 .letter-box.cursor { border-color: var(--color-dark); }
 
