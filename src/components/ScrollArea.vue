@@ -39,8 +39,10 @@ defineExpose({ box })
 </script>
 
 <style scoped>
+/* Vertical only: content wider than the box is clipped, never scrolled sideways */
 .scroll-area {
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   scrollbar-width: none;
   overscroll-behavior: contain;
 }

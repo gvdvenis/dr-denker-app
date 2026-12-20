@@ -155,7 +155,7 @@ form { display: flex; flex-direction: column; align-items: center; }
 
 .choices {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
   padding: 3px;
 }
@@ -204,7 +204,7 @@ form { display: flex; flex-direction: column; align-items: center; }
 .primary:disabled { background: var(--color-gray-lighter); color: var(--color-gray-light); cursor: default; }
 
 @media (min-width: 769px) {
-  .choices { grid-template-columns: repeat(8, 1fr); }
+  .choices { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .choice { font-size: 22px; }
 }
 </style>
