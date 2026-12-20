@@ -212,6 +212,35 @@ onUnmounted(() => removeEventListener('scroll', onScroll))
   height: 1.35rem;
 }
 
+/* Wide screens: a larger toolbar with a light outline, so it stands out against the pictures */
+@media (min-width: 769px) {
+  .dock {
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid var(--color-gray-lighter);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .dock-btn,
+  .dock-progress {
+    height: 46px;
+  }
+
+  .dock-btn {
+    width: 52px;
+  }
+
+  .dock-progress {
+    padding: 0 16px;
+    font-size: var(--font-size-base);
+  }
+
+  .dock svg {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+}
+
 /* Room for the top bar above the first row */
 .grid-container {
   margin-top: var(--top-bar-height);

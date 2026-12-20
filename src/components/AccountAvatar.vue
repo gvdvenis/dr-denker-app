@@ -3,13 +3,24 @@
   <button :class="['account-avatar', { floating, out: !emoji }]" :aria-label="$t('account.open')" :title="$t('account.open')">
     <span v-if="emoji" class="emoji">{{ emoji }}</span>
     <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-    <span v-if="emoji" :class="['dot', status]" />
+    <span :class="['dot', isOffline ? 'off' : status]" />
   </button>
 </template>
 
 <script setup lang="ts">
-// status: ok = synced, sync = sending, off = offline. No emoji = not signed in (grey outline, no dot).
-withDefaults(defineProps<{ floating?: boolean; emoji?: string; status?: 'ok' | 'sync' | 'off' }>(), { status: 'ok' })
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { offline } from '../composables/useOnline'
+
+// Dot: green = online (and synced, once signed in), blinking blue = sending, orange = offline.
+// No emoji = not signed in: grey outline, but the dot still shows the connection.
+const props = withDefaults(defineProps<{ floating?: boolean; emoji?: string; status?: 'ok' | 'sync' }>(), { status: 'ok' })
+
+const browserOffline = ref(!navigator.onLine)
+const update = () => (browserOffline.value = !navigator.onLine)
+onMounted(() => { addEventListener('online', update); addEventListener('offline', update) })
+onUnmounted(() => { removeEventListener('online', update); removeEventListener('offline', update) })
+// offline: a live request (tips, sync) failed; browserOffline: the device itself has no network
+const isOffline = computed(() => offline.value || browserOffline.value)
 </script>
 
 <style scoped>
