@@ -15,8 +15,6 @@ dist-ssr
 # Optimized images (generated from /images during build)
 public/images
 
-# Forum tips (scripts/scrape-forum-tips.mjs, run during deploy and on a schedule)
-public/forum-tips.json
 
 # Editor directories and files
 .vscode/*

@@ -31,9 +31,6 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Fetch forum tips
-        run: npm run tips || echo "::warning::Forum tips not fetched; the app shows none until the next refresh"
-
       - name: Build project
         run: npm run build
 
