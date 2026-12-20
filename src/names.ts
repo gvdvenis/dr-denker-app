@@ -31,11 +31,16 @@ export async function findPhotos(email: string) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email.trim().toLowerCase()))
   const hash = [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('')
   const urls = [`https://gravatar.com/avatar/${hash}?s=160&d=404`, `https://seccdn.libravatar.org/avatar/${hash}?s=160&d=404`]
-  const found = await Promise.all(urls.map(url => new Promise<string | null>(done => {
-    const img = new Image()
-    img.onload = () => done(url)
-    img.onerror = () => done(null)
-    img.src = url
-  })))
+  const found = await Promise.all(urls.map(async url => {
+    try {
+      const res = await fetch(url)
+      // Libravatar without a picture of its own passes Gravatar's on (via /gravatarproxy/ or a redirect):
+      // keep it only when the picture came from its own /avatar/ path
+      const own = !url.includes('libravatar') || /^https:\/\/[^/]*libravatar\.org\/avatar\//.test(res.url)
+      return res.ok && own ? url : null
+    } catch {
+      return null
+    }
+  }))
   return found.filter((u): u is string => !!u)
 }
