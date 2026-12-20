@@ -9,6 +9,11 @@ import TipsView from './components/TipsView.vue'
 import UpdateToast from './components/UpdateToast.vue'
 import OfflineToast from './components/OfflineToast.vue'
 import InstallPrompt from './components/InstallPrompt.vue'
+import AccountMenu from './components/AccountMenu.vue'
+import SignInSheet from './components/SignInSheet.vue'
+import NameSheet from './components/NameSheet.vue'
+import SyncHint from './components/SyncHint.vue'
+import { startSync, pushAnswer, profile } from './composables/useSync'
 import { usePuzzleData } from './composables/usePuzzleData'
 import { useLocalStorage } from './composables/useLocalStorage'
 
@@ -19,6 +24,15 @@ const selectedImageId = ref(1)
 const showCrossword = ref(false)
 const showStory = ref(false)
 const showTips = ref(false)
+const showAccount = ref(false)
+const showSignIn = ref(false)
+const showName = ref(false)
+
+// A new account picks its name right after signing in
+const signedIn = () => {
+  showSignIn.value = false
+  if (!profile.value.picked) showName.value = true
+}
 
 // Load puzzle data and solutions
 const { puzzleData, loadPuzzleData, getPuzzleAnswer } = usePuzzleData()
@@ -89,12 +103,14 @@ const closeCrossword = () => {
 
 const handleSolutionSubmit = (imageId, answer) => {
   saveSolution(imageId, answer)
+  pushAnswer(imageId)
 }
 
 // Initialize on mount
 onMounted(async () => {
   await loadPuzzleData()
   loadSolutions()
+  startSync()
 })
 </script>
 
@@ -107,7 +123,14 @@ onMounted(async () => {
     @open-crossword="openCrossword"
     @open-story="showStory = true"
     @open-tips="showTips = true"
+    @open-account="showAccount = true"
   />
+
+  <SyncHint @sign-in="showSignIn = true" />
+  <AccountMenu v-if="showAccount" @close="showAccount = false"
+    @sign-in="showAccount = false; showSignIn = true" @pick-name="showAccount = false; showName = true" />
+  <SignInSheet v-if="showSignIn" @close="showSignIn = false" @done="signedIn" />
+  <NameSheet v-if="showName" @close="showName = false" />
   
   <Transition name="zoom-fade">
     <ImageZoomView 

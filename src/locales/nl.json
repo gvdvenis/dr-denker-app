@@ -77,6 +77,42 @@
     "message": "Tips en andere online onderdelen werken nu beperkt of niet."
   },
   "account": {
-    "open": "Account en synchroniseren"
+    "open": "Account en synchroniseren",
+    "signIn": "Inloggen met e-mail",
+    "signedOut": "Niet ingelogd",
+    "why": "Log in met je e-mailadres, dan staan je antwoorden op al je apparaten.",
+    "pickName": "Andere naam kiezen",
+    "signOut": "Afmelden op dit apparaat",
+    "hint": "Nieuw: speel verder op je telefoon, tablet of computer. Log in en je antwoorden gaan mee.",
+    "state": {
+      "ok": "Antwoorden bijgewerkt op al je apparaten",
+      "sync": "Antwoorden versturen…",
+      "off": "Offline: je antwoorden gaan mee zodra je weer online bent"
+    }
+  },
+  "signIn": {
+    "title": "Inloggen",
+    "intro": "Vul je e-mailadres in. We sturen je een code van 6 cijfers; daarmee log je in. Een wachtwoord heb je niet nodig.",
+    "emailPlaceholder": "jouw{'@'}e-mailadres.nl",
+    "send": "Stuur code",
+    "sending": "Versturen…",
+    "codeTitle": "Vul je code in",
+    "codeIntro": "We hebben een code gestuurd naar {email}. Zie je niets? Kijk ook bij spam.",
+    "verify": "Inloggen",
+    "otherEmail": "Ander e-mailadres",
+    "resend": "Stuur opnieuw",
+    "resendIn": "Opnieuw sturen kan over {s} s",
+    "errOffline": "Geen verbinding. Probeer het opnieuw als je weer online bent.",
+    "errTooMany": "Er zijn net te veel codes verstuurd. Probeer het over een paar minuten opnieuw.",
+    "errCode": "Deze code klopt niet of is verlopen. Kijk of je de nieuwste mail gebruikt.",
+    "errEmail": "Dit e-mailadres lijkt niet te kloppen.",
+    "errOther": "Er ging iets mis. Probeer het opnieuw."
+  },
+  "name": {
+    "title": "Kies je naam",
+    "label": "Je naam",
+    "roll": "Verras me",
+    "save": "Dit ben ik",
+    "empty": "Vul eerst een naam in"
   }
 }
