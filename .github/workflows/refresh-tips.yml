@@ -2,9 +2,11 @@ name: Refresh forum tips
 
 # Puts a fresh forum-tips.json on GitHub Pages without rebuilding the app, so users get
 # new tips without an "update available" message. Only in the puzzle season (December, January).
+# Every 10 minutes: GitHub allows 5, but each changed file is a Pages publish (soft limit 10 an hour),
+# and every run fetches roderik.net's forum page.
 on:
   schedule:
-    - cron: '*/30 * * 12,1 *'
+    - cron: '*/10 * * 12,1 *'
   workflow_dispatch:
 
 concurrency:
