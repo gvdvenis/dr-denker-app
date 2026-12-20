@@ -27,10 +27,12 @@
 import { onMounted } from 'vue'
 import TipThreads from './TipThreads.vue'
 import ScrollArea from './ScrollArea.vue'
+import { useEscape } from '../composables/useEscape'
 import { useForumTips } from '../composables/useForumTips'
 import { FORUM_URL } from '../edition'
 
-defineEmits<{ close: []; selectImage: [imageId: number] }>()
+const emit = defineEmits<{ close: []; selectImage: [imageId: number] }>()
+useEscape(() => emit('close'))
 
 const { tips, isLoading, loadTips, tipsByPuzzle } = useForumTips()
 onMounted(loadTips)

@@ -31,8 +31,10 @@
 import { computed } from 'vue'
 import { user, profile, sending, signOut } from '../composables/useSync'
 import { offline } from '../composables/useOnline'
+import { useEscape } from '../composables/useEscape'
 
 const emit = defineEmits<{ close: []; signIn: []; pickName: [] }>()
+useEscape(() => emit('close'))
 const state = computed(() => (offline.value || !navigator.onLine ? 'off' : sending.value ? 'sync' : 'ok'))
 </script>
 

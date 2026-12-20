@@ -43,6 +43,7 @@
 import { ref, computed, onMounted } from 'vue'
 import TipThreads from './TipThreads.vue'
 import ScrollArea from './ScrollArea.vue'
+import { useEscape } from '../composables/useEscape'
 import { useForumTips } from '../composables/useForumTips'
 import { FORUM_URL } from '../edition'
 
@@ -56,6 +57,7 @@ onMounted(loadTips)
 // the sheet with the finger; past SNAP px it slides the rest of the way, otherwise back.
 const SNAP = 80
 const open = ref(false)
+useEscape(() => (open.value = false), open)
 const dragging = ref(false)
 const moved = ref(false)
 const drag = ref(0) // px moved in the opening (closed) or closing (open) direction

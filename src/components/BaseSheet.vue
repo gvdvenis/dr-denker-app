@@ -13,12 +13,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue'
+import { useEscape } from '../composables/useEscape'
 defineProps<{ title: string }>()
 const emit = defineEmits<{ close: [] }>()
-const onKey = (e: KeyboardEvent) => e.key === 'Escape' && emit('close')
-onMounted(() => addEventListener('keydown', onKey))
-onUnmounted(() => removeEventListener('keydown', onKey))
+useEscape(() => emit('close'))
 </script>
 
 <style scoped>

@@ -25,7 +25,7 @@
           :placeholder="expectedLength ? '' : $t('solution.placeholderUnknown')"
           :class="{ 'visually-hidden-input': expectedLength }"
           @keydown.enter.prevent="submitSolution"
-          @keydown.esc="close"
+          @keydown.esc.prevent="close"
         />
         <!-- One box per letter; the real input sits invisibly on top -->
         <span v-if="expectedLength" class="letter-boxes" aria-hidden="true">

@@ -18,8 +18,10 @@
 import { ref, onMounted } from 'vue'
 import { EDITION } from '../edition'
 import ScrollArea from './ScrollArea.vue'
+import { useEscape } from '../composables/useEscape'
 
-defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: [] }>()
+useEscape(() => emit('close'))
 
 const html = ref('')
 const failed = ref(false)

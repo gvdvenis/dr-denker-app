@@ -53,6 +53,7 @@
 import { computed } from 'vue'
 import type { PuzzleAnswer, UserSolution } from '../types'
 import ScrollArea from './ScrollArea.vue'
+import { useEscape } from '../composables/useEscape'
 
 interface Props {
   puzzleData: PuzzleAnswer[]
@@ -64,7 +65,8 @@ interface Emits {
 }
 
 const props = defineProps<Props>()
-defineEmits<Emits>()
+const emit = defineEmits<Emits>()
+useEscape(() => emit('close'))
 
 const maxSolutionIndex = computed(() => {
   return Math.max(...props.puzzleData.map(p => p.solutionIndex))

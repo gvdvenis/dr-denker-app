@@ -76,6 +76,7 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import ThumbnailCarousel from './ThumbnailCarousel.vue'
 import SolutionButton from './SolutionButton.vue'
 import TipsSheet from './TipsSheet.vue'
+import { useEscape } from '../composables/useEscape'
 
 interface Props {
   imageId: number
@@ -256,15 +257,17 @@ const onWheel = (e: WheelEvent) => {
   zoomAt(p.x, p.y, k.value * Math.exp(-e.deltaY * 0.0015))
 }
 
-// Esc/Backspace close the view, arrow keys browse; inside the answer input keys only edit the answer
+// Esc closes the view (or first the tips sheet on top of it, see useEscape); Backspace does the same, arrow keys browse.
+// Inside the answer input keys only edit the answer.
+useEscape(goBack)
 const onKey = (e: KeyboardEvent) => {
   if (e.target instanceof HTMLInputElement) return
-  // With the tips open, Esc/Backspace close only the tips and the arrows stay put
+  // With the tips open, Backspace closes only the tips and the arrows stay put
   if (tipsSheet.value?.open) {
-    if (e.key === 'Escape' || e.key === 'Backspace') tipsSheet.value.open = false
+    if (e.key === 'Backspace') tipsSheet.value.open = false
     return
   }
-  if (e.key === 'Escape' || e.key === 'Backspace') goBack()
+  if (e.key === 'Backspace') goBack()
   else if (e.key === 'ArrowLeft') step(-1)
   else if (e.key === 'ArrowRight') step(1)
 }
