@@ -1,5 +1,6 @@
 import { ref, computed } from 'vue'
 import { SUPABASE_URL, SUPABASE_KEY } from '../supabase'
+import { liveFetch } from './useOnline'
 
 export interface ForumTip {
   id: number
@@ -10,9 +11,9 @@ export interface ForumTip {
   puzzle?: number
 }
 
-// Kept in localStorage so a reopened app only asks for comments newer than the last one it has
+// Kept in localStorage so a reopened app only asks for comments changed since its last request (cursor)
 const CACHE_KEY = 'dr-denker-forum-tips'
-const cached: { tips: ForumTip[]; fullAt: number } = (() => {
+const cached: { tips: ForumTip[]; fullAt: number; cursor?: string } = (() => {
   try { return JSON.parse(localStorage.getItem(CACHE_KEY) ?? '') } catch { return { tips: [], fullAt: 0 } }
 })()
 
@@ -23,18 +24,18 @@ let loadedAt = 0
 // Supabase scrapes the forum every 5 minutes while the tips are in use (supabase/functions/scrape-forum-tips);
 // an installed app can stay open for days, so it asks again when older than this
 const MAX_AGE = 15 * 60 * 1000
-// Once a day everything is fetched again, to pick up edited and removed comments
+// Once a day everything is fetched again, to drop removed comments
 const FULL_AGE = 24 * 60 * 60 * 1000
 // The first request after a quiet hour starts a scrape; the app then asks again this often until it is done
 const RETRY_MS = 2000
 const MAX_RETRIES = 5
 
 type Row = Omit<ForumTip, 'text' | 'puzzle'> & { html: string; puzzle: number | null }
-const since = async (lastId: number): Promise<{ refreshing: boolean; tips: Row[] }> => {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/forum_tips_since`, {
+const since = async (cursor?: string): Promise<{ refreshing: boolean; now: string; tips: Row[] }> => {
+  const res = await liveFetch(`${SUPABASE_URL}/rest/v1/rpc/forum_tips_since`, {
     method: 'POST',
     headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ last_id: lastId }),
+    body: JSON.stringify({ since: cursor ?? null }),
   })
   if (!res.ok) throw new Error(res.statusText)
   return res.json()
@@ -49,17 +50,22 @@ export function useForumTips() {
     try {
       const full = Date.now() - cached.fullAt > FULL_AGE
       const rows: Row[] = []
-      const last = () => Math.max(0, ...(full ? [] : tips.value.map(t => t.id)), ...rows.map(t => t.id))
+      let cursor = full ? undefined : cached.cursor
       for (let tries = 0; ; tries++) {
-        const res = await since(last())
+        const res = await since(cursor)
+        cursor = res.now
         rows.push(...res.tips)
         if (!res.refreshing || tries >= MAX_RETRIES) break
         await new Promise(r => setTimeout(r, RETRY_MS))
       }
       const fresh = rows.map(({ html, puzzle, ...t }) => ({ ...t, puzzle: puzzle ?? undefined, text: toText(html) }))
-      tips.value = full ? fresh : [...tips.value, ...fresh]
+      // A changed comment replaces the copy we had
+      const byId = new Map((full ? [] : tips.value).map(t => [t.id, t]))
+      for (const t of fresh) byId.set(t.id, t)
+      tips.value = [...byId.values()]
       if (full) cached.fullAt = Date.now()
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ tips: tips.value, fullAt: cached.fullAt }))
+      cached.cursor = cursor
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ tips: tips.value, fullAt: cached.fullAt, cursor }))
       loadedAt = Date.now()
     } catch (err) {
       console.error('Error loading forum tips:', err) // keep showing what we had

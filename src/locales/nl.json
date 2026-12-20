@@ -71,5 +71,9 @@
     "askNote": "Kies daar Rebusnummer {imageId}, dan komt je vraag hier terecht.",
     "goTo": "Ga naar",
     "wholeForum": "Hele forum op roderik.net"
+  },
+  "offline": {
+    "title": "App offline.",
+    "message": "Tips en andere online onderdelen werken nu beperkt of niet."
   }
 }

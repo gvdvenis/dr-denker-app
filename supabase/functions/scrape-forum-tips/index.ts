@@ -4,8 +4,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { scrape } from './scrape.ts'
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
-// WordPress can't list edited or removed comments, so everything is fetched again this often
-const FULL_AGE = 6 * 60 * 60 * 1000
+// WordPress can't list edited, removed or late-approved (moderated) comments, so everything is fetched again
+// this often; runs only happen while the tips are in use, so this is at most twice an hour of activity
+const FULL_AGE = 30 * 60 * 1000
 
 Deno.serve(async req => {
   const secret = Deno.env.get('CRON_SECRET')

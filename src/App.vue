@@ -7,6 +7,7 @@ import CrosswordView from './components/CrosswordView.vue'
 import StoryView from './components/StoryView.vue'
 import TipsView from './components/TipsView.vue'
 import UpdateToast from './components/UpdateToast.vue'
+import OfflineToast from './components/OfflineToast.vue'
 import InstallPrompt from './components/InstallPrompt.vue'
 import { usePuzzleData } from './composables/usePuzzleData'
 import { useLocalStorage } from './composables/useLocalStorage'
@@ -144,6 +145,7 @@ onMounted(async () => {
 
   <!-- Toast for PWA updates -->
   <UpdateToast ref="updateToast" />
+  <OfflineToast />
 </template>
 
 <style>

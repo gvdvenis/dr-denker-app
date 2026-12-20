@@ -71,5 +71,9 @@
     "askNote": "Pick Rebusnummer {imageId} there, and your question shows up here.",
     "goTo": "Go to",
     "wholeForum": "Whole forum on roderik.net"
+  },
+  "offline": {
+    "title": "App offline.",
+    "message": "Tips and other online features are limited or unavailable for now."
   }
 }
