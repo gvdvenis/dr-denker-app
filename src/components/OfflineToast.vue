@@ -21,9 +21,10 @@ import { offline } from '../composables/useOnline'
 </script>
 
 <style scoped>
+/* Just below the top bar, clear of full-screen views' ✕ and of the controls at the bottom */
 .offline-toast {
   position: fixed;
-  bottom: 24px;
+  top: calc(env(safe-area-inset-top) + var(--top-bar-height) + 8px);
   left: 50%;
   transform: translateX(-50%);
   background: var(--color-dark);
@@ -66,19 +67,14 @@ import { offline } from '../composables/useOnline'
   transition: all 0.3s ease;
 }
 
-.toast-slide-enter-from {
-  opacity: 0;
-  transform: translate(-50%, 100px);
-}
-
+.toast-slide-enter-from,
 .toast-slide-leave-to {
   opacity: 0;
-  transform: translate(-50%, 20px);
+  transform: translate(-50%, -20px);
 }
 
 @media (max-width: 640px) {
   .offline-toast {
-    bottom: 16px;
     left: 16px;
     right: 16px;
     transform: none;
@@ -86,7 +82,7 @@ import { offline } from '../composables/useOnline'
 
   .toast-slide-enter-from,
   .toast-slide-leave-to {
-    transform: translateY(100px);
+    transform: translateY(-20px);
   }
 }
 </style>

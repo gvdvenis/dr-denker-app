@@ -51,16 +51,15 @@
       >{{ d < 0 ? '‹' : '›' }}</button>
     </div>
 
-    <!-- The tips tab rests on the thumbnail strip -->
-    <div class="strip">
-      <TipsSheet ref="tipsSheet" :image-id="imageId" />
-      <ThumbnailCarousel
-        :current-image="imageId"
-        :solved-images="solvedImages"
-        :highlight-letters="highlightLetters"
-        @select="changeImage"
-      />
-    </div>
+    <!-- The tips tab hangs from the top: at the bottom the Solution button covers it in landscape -->
+    <TipsSheet ref="tipsSheet" :image-id="imageId" />
+
+    <ThumbnailCarousel
+      :current-image="imageId"
+      :solved-images="solvedImages"
+      :highlight-letters="highlightLetters"
+      @select="changeImage"
+    />
 
     <SolutionButton 
       :image-id="imageId"
@@ -335,11 +334,6 @@ watch(() => props.imageId, reset)
 .close-btn:hover {
   opacity: 1;
   transform: scale(1.1);
-}
-
-.strip {
-  position: relative;
-  flex-shrink: 0;
 }
 
 .zoom-container {
