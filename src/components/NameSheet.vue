@@ -16,16 +16,15 @@
         <svg class="pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
       </label>
 
-      <div :class="['grid-wrap', { 'more-up': !atTop, 'more-down': !atEnd }]">
-        <div ref="grid" class="choices" @scroll="measure">
+      <ScrollArea ref="scroller" class="choices-scroll">
+        <div class="choices">
           <button v-for="url in photos" :key="url" type="button" :class="['choice', { on: photo === url }]" @click="photo = url">
             <img :src="url" alt="" /><span class="g">G</span>
           </button>
           <button v-for="[e, animal] in ANIMALS" :key="e" type="button" :data-emoji="e" :class="['choice', { on: !photo && emoji === e }]"
             :title="animal" :aria-label="animal" @click="emoji = e; photo = null">{{ e }}</button>
         </div>
-        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </div>
+      </ScrollArea>
 
       <button class="primary" :disabled="!!problem || busy">{{ problem || $t('name.save') }}</button>
     </form>
@@ -36,6 +35,7 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseSheet from './BaseSheet.vue'
+import ScrollArea from './ScrollArea.vue'
 import { ANIMALS, randomName, findPhotos } from '../names'
 import { user, profile, saveProfile } from '../composables/useSync'
 
@@ -49,17 +49,9 @@ const emoji = ref(start.emoji)
 const photo = ref<string | null>(profile.value.photo ?? null)
 const photos = ref<string[]>([])
 const busy = ref(false)
-const grid = ref<HTMLElement>()
-const atTop = ref(true)
-const atEnd = ref(false)
+const scroller = ref<InstanceType<typeof ScrollArea>>()
 
 const problem = computed(() => (!name.value.trim() ? t('name.empty') : ''))
-
-function measure() {
-  const el = grid.value!
-  atTop.value = el.scrollTop < 4
-  atEnd.value = el.scrollTop + el.clientHeight > el.scrollHeight - 4
-}
 
 async function roll() {
   const next = randomName()
@@ -67,7 +59,7 @@ async function roll() {
   emoji.value = next.emoji
   photo.value = null
   await nextTick()
-  grid.value?.querySelector(`[data-emoji="${next.emoji}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  scroller.value?.box?.querySelector(`[data-emoji="${next.emoji}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
 }
 
 // Closing keeps the name already saved; it only marks the question as answered
@@ -90,10 +82,7 @@ async function save() {
 }
 
 onMounted(async () => {
-  measure()
   if (user.value?.email) photos.value = await findPhotos(user.value.email)
-  await nextTick()
-  measure()
 })
 </script>
 
@@ -161,58 +150,15 @@ form { display: flex; flex-direction: column; align-items: center; }
 .pencil { width: 16px; height: 16px; margin-left: 3px; color: var(--color-gray-light); flex: none; }
 .name-line:focus-within .pencil { visibility: hidden; }
 
-/* Animal grid: scrolls inside the sheet, no visible scrollbar; shadows and a chevron show there is more */
-.grid-wrap { position: relative; align-self: stretch; }
+/* Animal grid: scrolls inside the sheet */
+.choices-scroll { align-self: stretch; max-height: min(34vh, 300px); }
 
 .choices {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 6px;
   padding: 3px;
-  max-height: min(34vh, 300px);
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: none;
 }
-
-.choices::-webkit-scrollbar { display: none; }
-
-.grid-wrap::before,
-.grid-wrap::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 10px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s;
-  z-index: 1;
-}
-
-.grid-wrap::before { top: 0; background: linear-gradient(rgba(0, 0, 0, 0.08), transparent); }
-.grid-wrap::after { bottom: 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.08)); }
-.more-up::before,
-.more-down::after { opacity: 1; }
-
-.chevron {
-  position: absolute;
-  left: 50%;
-  bottom: 4px;
-  width: 26px;
-  height: 26px;
-  margin-left: -13px;
-  padding: 3px;
-  border-radius: 50%;
-  background: var(--color-white);
-  color: var(--color-gray-light);
-  box-shadow: var(--shadow-base);
-  pointer-events: none;
-  transition: opacity 0.2s;
-  z-index: 2;
-}
-
-.grid-wrap:not(.more-down) .chevron { opacity: 0; }
 
 .choice {
   position: relative;

@@ -69,8 +69,8 @@
     "none": "No tips for this puzzle yet.",
     "ask": "Ask for a hint on roderik.net",
     "askNote": "Pick Rebusnummer {imageId} there, and your question shows up here.",
-    "goTo": "Go to",
-    "wholeForum": "Whole forum on roderik.net"
+    "wholeForum": "Whole forum on roderik.net",
+    "openPuzzle": "Open puzzle {n}"
   },
   "offline": {
     "title": "App offline.",

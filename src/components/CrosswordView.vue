@@ -8,7 +8,7 @@
         </button>
       </div>
       
-      <div class="crossword-content">
+      <ScrollArea class="crossword-content">
         <div class="crossword-grid" :style="{ '--max-boxes': maxTotalBoxes }">
           <div
             v-for="puzzleNum in 40"
@@ -38,7 +38,7 @@
             </div>
           </div>
         </div>
-      </div>
+      </ScrollArea>
       
       <div class="crossword-footer">
         <div class="progress-info">
@@ -52,6 +52,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { PuzzleAnswer, UserSolution } from '../types'
+import ScrollArea from './ScrollArea.vue'
 
 interface Props {
   puzzleData: PuzzleAnswer[]
@@ -170,10 +171,7 @@ const maxTotalBoxes = computed(() => {
 
 .crossword-content {
   flex: 1;
-  overflow: auto;
   padding: 20px;
-  display: flex;
-  justify-content: center;
 }
 
 .crossword-grid {
@@ -181,6 +179,7 @@ const maxTotalBoxes = computed(() => {
   flex-direction: column;
   gap: var(--spacing-xs);
   width: fit-content;
+  margin: 0 auto;
 }
 
 .crossword-row {
@@ -266,7 +265,6 @@ const maxTotalBoxes = computed(() => {
   
   .crossword-content {
     padding: 8px;
-    overflow-y: auto;
     overflow-x: hidden;
   }
   

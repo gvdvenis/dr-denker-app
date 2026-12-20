@@ -69,8 +69,8 @@
     "none": "Nog geen tips voor deze puzzel.",
     "ask": "Vraag een hint op roderik.net",
     "askNote": "Kies daar Rebusnummer {imageId}, dan komt je vraag hier terecht.",
-    "goTo": "Ga naar",
-    "wholeForum": "Hele forum op roderik.net"
+    "wholeForum": "Hele forum op roderik.net",
+    "openPuzzle": "Open puzzel {n}"
   },
   "offline": {
     "title": "App offline.",

@@ -9,10 +9,10 @@
         <button class="close-btn" :aria-label="$t('tips.close')" @click="open = false">✕</button>
       </header>
 
-      <div class="tips-list">
+      <ScrollArea class="tips-list">
         <TipThreads v-if="puzzleTips.length" :key="imageId" :tips="puzzleTips" />
         <p v-else class="muted">{{ isLoading ? $t('tips.loading') : $t('tips.none') }}</p>
-      </div>
+      </ScrollArea>
 
       <footer>
         <a class="ask-btn" :href="FORUM_URL + '#respond'" target="_blank" rel="noopener">
@@ -42,6 +42,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import TipThreads from './TipThreads.vue'
+import ScrollArea from './ScrollArea.vue'
 import { useForumTips } from '../composables/useForumTips'
 import { FORUM_URL } from '../edition'
 
@@ -172,7 +173,7 @@ defineExpose({ open })
   cursor: pointer;
 }
 
-.tips-list { flex: 1; overflow: auto; padding: 0 16px; }
+.tips-list { flex: 1; min-height: 0; padding: 0 16px; }
 .muted { color: var(--color-gray-light); }
 
 .tips-sheet footer {
