@@ -114,5 +114,8 @@
     "roll": "Surprise me",
     "save": "That's me",
     "empty": "Enter a name first"
+  },
+  "whatsNew": {
+    "title": "What's new"
   }
 }

@@ -1,0 +1,28 @@
+---
+name: whats-new
+description: Write the "What's new" entry players see after an update (src/whats-new.json), from the changes since the last entry. Use when asked for release notes or "what's new", or before a release PR is merged into main.
+---
+
+# What's new
+
+`src/whats-new.json` holds the notes the app shows once after an update (`src/components/WhatsNewSheet.vue`). Newest entry first:
+
+```json
+[{ "id": "2026-12-21", "nl": ["..."], "en": ["..."] }]
+```
+
+## Steps
+
+1. Find the changes since the last entry. The last commit that touched the file is the base:
+   ```bash
+   base=$(git log -1 --format=%H -- src/whats-new.json)
+   git log --no-merges --format='%h %s%n%b' $base..HEAD
+   git diff --stat $base..HEAD -- src public index.html
+   ```
+   Read the diff of a commit when its subject does not say what a player sees.
+2. Keep only what a player notices: new features, changed screens, fixed bugs they could hit, puzzle corrections. Leave out workflows, docs, scripts, refactors and invisible fixes. If nothing is left, add no entry and say so.
+3. Add one entry at the top of the array:
+   - `id`: today's date, `YYYY-MM-DD`; if that id exists, add `-2`, `-3`.
+   - `nl` and `en`: the same 1 to 5 lines, one short sentence each, from the player's view ("je", no technical words). Dutch is the main language; write it first, not as a translation.
+   - Most noticeable change first.
+4. Show the lines to the user, then commit the file with the release (it must be in the build that ships these changes).

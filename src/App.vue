@@ -13,6 +13,7 @@ import AccountMenu from './components/AccountMenu.vue'
 import SignInSheet from './components/SignInSheet.vue'
 import NameSheet from './components/NameSheet.vue'
 import SyncHint from './components/SyncHint.vue'
+import WhatsNewSheet from './components/WhatsNewSheet.vue'
 import { startSync, pushAnswer, profile } from './composables/useSync'
 import { usePuzzleData } from './composables/usePuzzleData'
 import { useLocalStorage } from './composables/useLocalStorage'
@@ -169,6 +170,7 @@ onMounted(async () => {
   <!-- Toast for PWA updates -->
   <UpdateToast ref="updateToast" />
   <OfflineToast />
+  <WhatsNewSheet />
 </template>
 
 <style>

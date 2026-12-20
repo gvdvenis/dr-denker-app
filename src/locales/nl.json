@@ -114,5 +114,8 @@
     "roll": "Verras me",
     "save": "Dit ben ik",
     "empty": "Vul eerst een naam in"
+  },
+  "whatsNew": {
+    "title": "Wat is er nieuw"
   }
 }
