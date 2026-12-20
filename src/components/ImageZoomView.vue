@@ -310,13 +310,14 @@ watch(() => props.imageId, reset)
   left: 0;
   right: 0;
   bottom: 0;
-  background: #000;
+  /* Same as the thumbnail strip, so the view reads as one surface */
+  background: var(--color-dark);
   display: flex;
   flex-direction: column;
   z-index: 1000;
 }
 
-/* Plain white cross on the black view */
+/* Plain white cross on the dark view */
 .close-btn {
   position: absolute;
   top: 12px;
