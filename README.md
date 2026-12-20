@@ -81,7 +81,7 @@ npm run dev
 
 The app will be available at `http://localhost:5173/dr-denker-app/`
 
-Forum tips from roderik.net (the tips tab and the tips page) come from the `forum_tips` table in Supabase. The Edge Function `supabase/functions/scrape-forum-tips` fills it, and pg_cron calls it every 5 minutes in December and January (`supabase/migrations/*_forum_tips.sql`). Check the scraper against the live forum with:
+Forum tips from roderik.net (the tips tab and the tips page) come from the `forum_tips` table in Supabase, which the app reads through the `forum_tips_since` function. The Edge Function `supabase/functions/scrape-forum-tips` fills it: every 5 minutes in December and January, but only within 60 minutes of the last tips request (`supabase/migrations/`). Most runs cost roderik.net one cached `304 Not Modified`. Check the scraper against the live forum with:
 
 ```bash
 node supabase/functions/scrape-forum-tips/scrape.check.ts

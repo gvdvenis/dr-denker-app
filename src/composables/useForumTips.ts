@@ -20,12 +20,25 @@ const tips = ref<ForumTip[]>(cached.tips)
 const isLoading = ref(false)
 let loadedAt = 0
 
-// The forum_tips table is refreshed every 5 minutes by Supabase (supabase/functions/scrape-forum-tips);
+// Supabase scrapes the forum every 5 minutes while the tips are in use (supabase/functions/scrape-forum-tips);
 // an installed app can stay open for days, so it asks again when older than this
 const MAX_AGE = 15 * 60 * 1000
 // Once a day everything is fetched again, to pick up edited and removed comments
 const FULL_AGE = 24 * 60 * 60 * 1000
-const PAGE = 1000 // Supabase's default row limit per request
+// The first request after a quiet hour starts a scrape; the app then asks again this often until it is done
+const RETRY_MS = 2000
+const MAX_RETRIES = 5
+
+type Row = Omit<ForumTip, 'text' | 'puzzle'> & { html: string; puzzle: number | null }
+const since = async (lastId: number): Promise<{ refreshing: boolean; tips: Row[] }> => {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/forum_tips_since`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ last_id: lastId }),
+  })
+  if (!res.ok) throw new Error(res.statusText)
+  return res.json()
+}
 
 const toText = (html: string) => new DOMParser().parseFromString(html, 'text/html').body.textContent?.trim() ?? ''
 
@@ -35,15 +48,13 @@ export function useForumTips() {
     isLoading.value = true
     try {
       const full = Date.now() - cached.fullAt > FULL_AGE
-      const rows: (Omit<ForumTip, 'text' | 'puzzle'> & { html: string; puzzle: number | null })[] = []
-      for (let last = full ? 0 : Math.max(0, ...tips.value.map(t => t.id)), page; ; last = rows[rows.length - 1].id) {
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/forum_tips?select=id,parent,author,date,html,puzzle&id=gt.${last}&order=id&limit=${PAGE}`,
-          { headers: { apikey: SUPABASE_KEY } },
-        )
-        if (!res.ok) throw new Error(res.statusText)
-        rows.push(...(page = await res.json()))
-        if (page.length < PAGE) break
+      const rows: Row[] = []
+      const last = () => Math.max(0, ...(full ? [] : tips.value.map(t => t.id)), ...rows.map(t => t.id))
+      for (let tries = 0; ; tries++) {
+        const res = await since(last())
+        rows.push(...res.tips)
+        if (!res.refreshing || tries >= MAX_RETRIES) break
+        await new Promise(r => setTimeout(r, RETRY_MS))
       }
       const fresh = rows.map(({ html, puzzle, ...t }) => ({ ...t, puzzle: puzzle ?? undefined, text: toText(html) }))
       tips.value = full ? fresh : [...tips.value, ...fresh]
