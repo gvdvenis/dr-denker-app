@@ -44,8 +44,15 @@ async function push(puzzles: number[]) {
 }
 
 // Fetch the server's answers, keep the newest of each puzzle, send what this device has newer
+// Name and picture live on the account; fetch them fresh, so a change made on another device shows here
+async function refreshProfile() {
+  const { data } = await supabase.auth.getUser()
+  if (data.user) user.value = data.user
+}
+
 async function pullAndPush() {
   if (!user.value) return
+  refreshProfile().catch(() => {})
   const { data, error } = await busy(supabase.from('answers').select('edition, puzzle, answer, updated_at').eq('edition', edition))
   if (error) throw error
   const remote = new Map(data.map(r => [r.puzzle, Date.parse(r.updated_at)]))
@@ -68,9 +75,11 @@ let channel: RealtimeChannel | null = null
 function listen() {
   if (channel || !user.value || document.hidden) return
   channel = supabase
-    .channel('answers')
+    // One channel per player: answers arrive as database changes, a name or picture change as a broadcast nudge
+    .channel(`sync:${user.value.id}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'answers', filter: `user_id=eq.${user.value.id}` },
       payload => applyRow(payload.new as Row))
+    .on('broadcast', { event: 'profile' }, () => refreshProfile().catch(() => {}))
     // An error can be the connection limit rather than no network: fall back to a plain sync, which sets offline when it fails
     .subscribe(status => { if (status !== 'CLOSED') syncNow() })
 }
@@ -131,6 +140,8 @@ export async function saveProfile(data: { display_name?: string; emoji?: string;
   const { data: result, error } = await busy(supabase.auth.updateUser({ data }))
   if (error) throw error
   user.value = result.user
+  // Tell the player's other open devices to fetch the new name and picture
+  channel?.send({ type: 'broadcast', event: 'profile', payload: {} })
 }
 
 export async function signOut() {
