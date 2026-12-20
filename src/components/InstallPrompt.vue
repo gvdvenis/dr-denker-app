@@ -62,7 +62,7 @@ window.addEventListener('appinstalled', () => { mode.value = null })
 .install-banner {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: calc(24px + var(--dock-clearance));
   transform: translateX(-50%);
   width: min(560px, calc(100% - 32px));
   display: flex;

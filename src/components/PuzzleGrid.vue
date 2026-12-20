@@ -5,7 +5,14 @@
       <!-- Bound, so the build leaves the public path alone -->
       <img class="logo" :src="'/dr-denker-app/icons/icon-96x96.png'" alt="" />
       <h1>Dr. Denker {{ EDITION }}</h1>
-      <button class="bar-btn" @click="openCrossword" :aria-label="$t('puzzleGrid.openCrossword')" :title="$t('puzzleGrid.openCrossword')">
+    </header>
+
+    <!-- Outside the bar, so it stays in view (floating) while the bar is hidden -->
+    <AccountAvatar :floating="barHidden" @click="emit('openAccount')" />
+
+    <!-- Floating toolbar: answer sheet with progress, story, tips -->
+    <nav class="dock">
+      <button class="dock-progress" @click="openCrossword" :aria-label="$t('puzzleGrid.openCrossword')" :title="$t('puzzleGrid.openCrossword')">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="3" width="18" height="18" rx="2"/>
           <line x1="9" y1="3" x2="9" y2="21"/>
@@ -13,17 +20,18 @@
           <line x1="3" y1="9" x2="21" y2="9"/>
           <line x1="3" y1="15" x2="21" y2="15"/>
         </svg>
+        <span>{{ solvedImages.size }}/40</span>
       </button>
-      <button class="bar-btn" @click="emit('openStory')" :aria-label="$t('puzzleGrid.openStory')" :title="$t('puzzleGrid.openStory')">
+      <button class="dock-btn" @click="emit('openStory')" :aria-label="$t('puzzleGrid.openStory')" :title="$t('puzzleGrid.openStory')">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/>
           <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>
         </svg>
       </button>
-      <button class="bar-btn" @click="emit('openTips')" :aria-label="$t('puzzleGrid.openTips')" :title="$t('puzzleGrid.openTips')">
+      <button class="dock-btn" @click="emit('openTips')" :aria-label="$t('puzzleGrid.openTips')" :title="$t('puzzleGrid.openTips')">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       </button>
-    </header>
+    </nav>
 
     <div class="grid-container">
       <div
@@ -57,6 +65,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import { EDITION } from '../edition'
+import AccountAvatar from './AccountAvatar.vue'
 interface Props {
   characterCounts?: number[]
   highlightLetters?: Record<number, string>
@@ -69,6 +78,7 @@ interface Emits {
   openCrossword: []
   openStory: []
   openTips: []
+  openAccount: []
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -120,7 +130,7 @@ onUnmounted(() => removeEventListener('scroll', onScroll))
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 0 8px 0 12px;
+  padding: 0 58px 0 12px;
   background: var(--color-white);
   box-shadow: var(--shadow-sm);
   z-index: 100;
@@ -146,33 +156,67 @@ onUnmounted(() => removeEventListener('scroll', onScroll))
   color: var(--color-dark);
 }
 
-.bar-btn {
-  width: 44px;
-  height: 44px;
+/* Floating toolbar, bottom centre; above the iPhone home bar */
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  background: var(--color-white);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
+}
+
+.dock-btn,
+.dock-progress {
+  height: 36px;
   border: none;
   background: none;
   color: var(--color-info-dark);
-  border-radius: var(--radius-md);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.dock-btn {
+  width: 40px;
+  border-radius: var(--radius-pill);
+}
+
+.dock-progress {
+  gap: 6px;
+  padding: 0 12px;
+  border: 2px solid var(--color-success);
+  border-radius: var(--radius-pill);
+  color: var(--color-success-darkest);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .bar-btn:hover {
+  .dock-btn:hover,
+  .dock-progress:hover {
     background: var(--color-bg-light);
   }
 }
 
-.bar-btn svg {
-  width: 1.6rem;
-  height: 1.6rem;
+.dock svg {
+  width: 1.35rem;
+  height: 1.35rem;
 }
 
 /* Room for the top bar above the first row */
 .grid-container {
   margin-top: var(--top-bar-height);
+  /* Room under the last row, so the floating toolbar never covers it */
+  margin-bottom: var(--dock-clearance);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 0.5rem;

@@ -45,7 +45,7 @@ defineExpose({ show })
 <style scoped>
 .update-toast {
   position: fixed;
-  bottom: 24px;
+  bottom: calc(24px + var(--dock-clearance));
   left: 50%;
   transform: translateX(-50%);
   background: var(--color-success);
@@ -125,7 +125,7 @@ defineExpose({ show })
 /* Mobile responsiveness */
 @media (max-width: 640px) {
   .update-toast {
-    bottom: 16px;
+    bottom: calc(16px + var(--dock-clearance));
     left: 16px;
     right: 16px;
     transform: none;

@@ -75,5 +75,8 @@
   "offline": {
     "title": "App offline.",
     "message": "Tips en andere online onderdelen werken nu beperkt of niet."
+  },
+  "account": {
+    "open": "Account en synchroniseren"
   }
 }

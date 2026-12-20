@@ -86,6 +86,8 @@
 
   /* Home screen top bar */
   --top-bar-height: 52px;
+  /* Space the floating toolbar takes at the bottom of the home screen */
+  --dock-clearance: calc(72px + env(safe-area-inset-bottom));
   --font-size-lg: 20px;
   --font-size-xl: 24px;
   --font-weight-normal: 400;

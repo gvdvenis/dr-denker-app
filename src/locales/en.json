@@ -75,5 +75,8 @@
   "offline": {
     "title": "App offline.",
     "message": "Tips and other online features are limited or unavailable for now."
+  },
+  "account": {
+    "open": "Account and sync"
   }
 }
