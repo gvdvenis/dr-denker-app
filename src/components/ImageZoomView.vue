@@ -65,6 +65,7 @@
       :image-id="imageId"
       :expected-length="characterCount"
       :existing-answer="existingAnswer"
+      :solution-index="solutionIndex"
       @submit="handleSolutionSubmit"
     />
   </div>
