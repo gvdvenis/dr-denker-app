@@ -11,7 +11,7 @@
     <form v-else @submit.prevent="verify">
       <p>{{ $t('signIn.codeIntro', { email }) }}</p>
       <input v-model="code" class="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" autofocus
-        :aria-label="$t('signIn.codeTitle')" placeholder="••••••" @input="code = code.replace(/\D/g, '')" />
+        aria-label="Code" placeholder="••••••" @input="code = code.replace(/\D/g, '')" />
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <button class="primary" :disabled="busy || code.length !== 6">{{ $t('signIn.verify') }}</button>
       <div class="links">
@@ -28,7 +28,7 @@
 import { ref, computed, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseSheet from './BaseSheet.vue'
-import { sendCode, verifyCode } from '../composables/useSync'
+import { sendCode, verifyCode, checkLink, newLinkRequest } from '../composables/useSync'
 import { randomName } from '../names'
 
 const emit = defineEmits<{ close: []; done: [] }>()
@@ -42,9 +42,31 @@ const error = ref('')
 const wait = ref(0)
 const validEmail = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value))
 const starter = randomName()
+const link = newLinkRequest()
 
 let timer = 0
-onUnmounted(() => clearInterval(timer))
+
+// While the code step shows, ask every 2 s (and at once on returning to this tab) whether the e-mail's button was clicked
+let polling = 0
+async function poll() {
+  if (step.value !== 'code' || busy.value) return
+  try {
+    if (await checkLink(link)) emit('done')
+  } catch (err) {
+    error.value = explain(err)
+  }
+}
+const onVisible = () => !document.hidden && poll()
+watch(step, s => {
+  clearInterval(polling)
+  if (s === 'code') polling = setInterval(poll, 2000)
+})
+document.addEventListener('visibilitychange', onVisible)
+onUnmounted(() => {
+  clearInterval(timer)
+  clearInterval(polling)
+  document.removeEventListener('visibilitychange', onVisible)
+})
 
 function explain(err: any) {
   if (!navigator.onLine || err?.name === 'TypeError' || err?.name === 'AuthRetryableFetchError') return t('signIn.errOffline')
@@ -58,7 +80,7 @@ async function send() {
   busy.value = true
   error.value = ''
   try {
-    await sendCode(email.value, starter)
+    await sendCode(email.value, starter, link)
     step.value = 'code'
     code.value = ''
     wait.value = 60

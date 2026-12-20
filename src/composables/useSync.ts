@@ -90,10 +90,35 @@ export function startSync() {
   addEventListener('online', () => syncNow())
 }
 
-export async function sendCode(email: string, starter: { name: string; emoji: string }) {
-  // The data only lands on a new account: the e-mail greets by this name, and it is the name until the player picks one
-  const { error } = await busy(supabase.auth.signInWithOtp({ email, options: { data: { display_name: starter.name, emoji: starter.emoji } } }))
+// The e-mail's button reaches this app through a pending sign-in: request id in the link, secret only here
+export function newLinkRequest() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32))
+  return { id: crypto.randomUUID(), secret: [...bytes].map(b => b.toString(16).padStart(2, '0')).join('') }
+}
+
+export async function sendCode(email: string, starter: { name: string; emoji: string }, link: { id: string; secret: string }) {
+  // Without it only the code works, so a failure here doesn't stop the e-mail
+  const { error: linkError } = await supabase.rpc('login_link_start', { request: link.id, secret: link.secret })
+  if (linkError) console.warn('Approval link unavailable:', linkError)
+  const { error } = await busy(supabase.auth.signInWithOtp({
+    email,
+    options: {
+      // The data only lands on a new account: the e-mail greets by this name, and it is the name until the player picks one
+      data: { display_name: starter.name, emoji: starter.emoji },
+      emailRedirectTo: `${location.origin}${import.meta.env.BASE_URL}approve.html?r=${link.id}`,
+    },
+  }))
   if (error) throw error
+}
+
+// True once the button in the e-mail was clicked and this app signed in with it
+export async function checkLink(link: { id: string; secret: string }) {
+  const { data } = await supabase.rpc('login_link_poll', { request: link.id, secret: link.secret })
+  if (!data) return false
+  const { data: result, error } = await busy(supabase.auth.verifyOtp({ token_hash: data as string, type: 'email' }))
+  if (error) throw error
+  user.value = result.user
+  return true
 }
 
 export async function verifyCode(email: string, token: string) {
