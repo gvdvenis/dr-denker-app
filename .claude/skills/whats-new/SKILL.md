@@ -26,3 +26,5 @@ description: Write the "What's new" entry players see after an update (src/whats
    - `nl` and `en`: the same 1 to 5 lines, one short sentence each, from the player's view ("je", no technical words). Dutch is the main language; write it first, not as a translation.
    - Most noticeable change first.
 4. Show the lines to the user, then commit the file with the release (it must be in the build that ships these changes).
+
+The What's new workflow (.github/workflows/whats-new.yml) fails a pull request into main that changes what players get without touching this file. With the `CLAUDE_CODE_OAUTH_TOKEN` secret set, it runs this skill itself and pushes the entry to the PR branch. The label `no-whats-new` skips the check.

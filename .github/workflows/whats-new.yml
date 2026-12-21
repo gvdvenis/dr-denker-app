@@ -1,0 +1,66 @@
+name: What's new
+
+# A pull request into main that changes what players get must bring a What's new entry
+# (src/whats-new.json, written with the /whats-new skill). With the CLAUDE_CODE_OAUTH_TOKEN
+# secret set, Claude writes a missing entry and pushes it to the PR branch first.
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: write
+
+jobs:
+  whats-new:
+    # The label is for a change players don't notice (a script, a refactor)
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-whats-new') }}
+    runs-on: ubuntu-latest
+    env:
+      HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+
+    steps:
+      - name: Checkout the PR branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Does this PR need an entry?
+        id: need
+        run: |
+          changed=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+          # Same rule as deploy.yml's paths-ignore: workflows and docs don't reach players
+          if ! echo "$changed" | grep -qvE '^\.github/|\.md$'; then echo "result=no" >> "$GITHUB_OUTPUT"
+          elif echo "$changed" | grep -qx 'src/whats-new.json'; then echo "result=has" >> "$GITHUB_OUTPUT"
+          else echo "result=missing" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Claude writes the entry
+        if: steps.need.outputs.result == 'missing' && env.HAS_TOKEN == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Follow .claude/skills/whats-new/SKILL.md to write the What's new entry for this pull request.
+            Only edit src/whats-new.json and do not commit. If nothing in this pull request reaches players, change nothing.
+          claude_args: --max-turns 20 --allowedTools "Read,Edit,Glob,Grep,Bash(git log:*),Bash(git diff:*),Bash(git show:*)"
+
+      - name: Push the entry
+        if: steps.need.outputs.result == 'missing' && env.HAS_TOKEN == 'true'
+        run: |
+          git diff --quiet -- src/whats-new.json && exit 0
+          node -e "JSON.parse(require('fs').readFileSync('src/whats-new.json', 'utf8'))"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "What's new entry, written by Claude" -- src/whats-new.json
+          git push
+
+      - name: Check the entry
+        if: steps.need.outputs.result == 'missing'
+        run: |
+          if git diff --quiet origin/${{ github.base_ref }}...HEAD -- src/whats-new.json; then
+            echo "::error::This pull request changes what players get but has no What's new entry. Run /whats-new in Claude Code (.claude/skills/whats-new), commit src/whats-new.json and push. Nothing players notice? Add the label no-whats-new."
+            exit 1
+          fi
