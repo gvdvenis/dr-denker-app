@@ -1,5 +1,5 @@
 <template>
-  <BaseSheet :title="$t(step === 'email' ? 'signIn.title' : 'signIn.codeTitle')" @close="emit('close')">
+  <BaseSheet :title="$t(step === 'email' ? 'signIn.title' : 'signIn.codeTitle')" @close="forgetSignIn(); emit('close')">
     <form v-if="step === 'email'" @submit.prevent="send">
       <p>{{ $t('signIn.intro') }}</p>
       <input v-model.trim="email" type="email" autocomplete="email" inputmode="email" required autofocus
@@ -28,21 +28,23 @@
 import { ref, computed, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseSheet from './BaseSheet.vue'
-import { sendCode, verifyCode, checkLink, newLinkRequest } from '../composables/useSync'
+import { sendCode, verifyCode, checkLink, newLinkRequest, pendingSignIn, forgetSignIn, user } from '../composables/useSync'
 import { randomName } from '../names'
 
 const emit = defineEmits<{ close: []; done: [] }>()
 const { t } = useI18n()
 
-const step = ref<'email' | 'code'>('email')
-const email = ref('')
+// A sign-in that was waiting when the app reloaded picks up where it was
+const pending = pendingSignIn()
+const step = ref<'email' | 'code'>(pending ? 'code' : 'email')
+const email = ref(pending?.email ?? '')
 const code = ref('')
 const busy = ref(false)
 const error = ref('')
 const wait = ref(0)
 const validEmail = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value))
 const starter = randomName()
-const link = newLinkRequest()
+const link = pending ?? newLinkRequest()
 
 let timer = 0
 
@@ -60,7 +62,7 @@ const onVisible = () => !document.hidden && poll()
 watch(step, s => {
   clearInterval(polling)
   if (s === 'code') polling = setInterval(poll, 2000)
-})
+}, { immediate: true })
 document.addEventListener('visibilitychange', onVisible)
 onUnmounted(() => {
   clearInterval(timer)
@@ -106,6 +108,9 @@ async function verify() {
     busy.value = false
   }
 }
+
+// Signed in elsewhere: another copy of the app (say a browser tab the e-mail's button opened) used the token, and the session reached this one
+watch(user, u => u && emit('done'))
 
 // The sixth digit (or a pasted / autofilled code) signs in straight away
 watch(code, c => c.length === 6 && verify())
