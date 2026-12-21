@@ -20,6 +20,9 @@ el('confirm').addEventListener('click', async () => {
       body: JSON.stringify({ request, token }),
     })
     if ((await res.json()) !== true) throw new Error('expired')
+    // Same device: the app's waiting sign-in is in this browser's storage. On Android this page can even have
+    // replaced the app in its own window, so open the app, which finishes the sign-in
+    if (localStorage.getItem('pendingSignIn')?.includes(request!)) return location.replace(import.meta.env.BASE_URL)
     show('done')
     // Only works when a script opened this tab; otherwise the "Gelukt" screen stays
     window.close()

@@ -15,7 +15,7 @@ import NameSheet from './components/NameSheet.vue'
 import SyncHint from './components/SyncHint.vue'
 import WhatsNewSheet from './components/WhatsNewSheet.vue'
 import AboutSheet from './components/AboutSheet.vue'
-import { startSync, pushAnswer, profile } from './composables/useSync'
+import { startSync, pushAnswer, profile, pendingSignIn } from './composables/useSync'
 import { usePuzzleData } from './composables/usePuzzleData'
 import { useLocalStorage } from './composables/useLocalStorage'
 
@@ -115,6 +115,8 @@ onMounted(async () => {
   await loadPuzzleData()
   loadSolutions()
   startSync()
+  // The e-mail's button may have replaced this app's window mid sign-in (Android): continue it
+  if (pendingSignIn()) showSignIn.value = true
 })
 </script>
 
