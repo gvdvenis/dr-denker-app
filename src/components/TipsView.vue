@@ -55,6 +55,9 @@ header {
   padding: 6px 8px 6px 16px;
   background: var(--color-white);
   box-shadow: var(--shadow-sm);
+  /* Above the list, so its shadow falls over the tips instead of under them */
+  position: relative;
+  z-index: 6;
 }
 h2 { flex: 1; margin: 0; font-size: var(--font-size-base); }
 
@@ -68,13 +71,14 @@ h2 { flex: 1; margin: 0; font-size: var(--font-size-base); }
   cursor: pointer;
 }
 
+/* Full width, so the scroll shadows span the page; the side padding keeps the list at most 776 px wide */
 .tips-content {
   flex: 1;
-  padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
-  width: 100%;
-  max-width: 800px;
-  margin: 0 auto;
+  padding: 12px max(12px, calc((100% - 776px) / 2)) calc(24px + env(safe-area-inset-bottom));
 }
+
+/* The header casts its own shadow already */
+.tips-content :deep(.sa-top) { display: none; }
 
 details { background: var(--color-white); border-radius: var(--radius-lg); margin-bottom: 6px; padding: 0 12px; }
 details.empty { opacity: 0.55; }
