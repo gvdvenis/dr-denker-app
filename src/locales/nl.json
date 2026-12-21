@@ -117,5 +117,18 @@
   },
   "whatsNew": {
     "title": "Wat is er nieuw"
+  },
+  "about": {
+    "title": "Over deze app",
+    "credits": "De Dr. Denker Kerstpuzzel wordt elk jaar gemaakt en uitgegeven door Dagblad van het Noorden. Alle eer voor de puzzel, de denk-beelden en het verhaal gaat naar de makers en de krant.",
+    "subscribe": "Puzzel je hier met plezier? Neem dan een abonnement op de krant. Zo help je mee dat Dr. Denker ook volgend jaar weer terugkomt.",
+    "subscribeButton": "Bekijk de abonnementen",
+    "site": "Naar dvhn.nl",
+    "tipsTitle": "Tips",
+    "tips": "De tips komen van Roderik Emmerink en de puzzelaars op het forum van",
+    "disclaimerTitle": "Goed om te weten",
+    "unofficial": "Dit is een onofficiële hobby-app. De app is niet gemaakt door Dagblad van het Noorden en hoort niet bij de krant.",
+    "rights": "De rechten op de puzzel, de afbeeldingen en het verhaal liggen bij de makers en de uitgever.",
+    "notSubmitted": "Je antwoorden gaan niet naar de krant. Hoe je je oplossing instuurt, lees je onderaan het verhaal."
   }
 }

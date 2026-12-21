@@ -14,6 +14,7 @@ import SignInSheet from './components/SignInSheet.vue'
 import NameSheet from './components/NameSheet.vue'
 import SyncHint from './components/SyncHint.vue'
 import WhatsNewSheet from './components/WhatsNewSheet.vue'
+import AboutSheet from './components/AboutSheet.vue'
 import { startSync, pushAnswer, profile } from './composables/useSync'
 import { usePuzzleData } from './composables/usePuzzleData'
 import { useLocalStorage } from './composables/useLocalStorage'
@@ -28,6 +29,8 @@ const showTips = ref(false)
 const showAccount = ref(false)
 const showSignIn = ref(false)
 const showName = ref(false)
+const showAbout = ref(false)
+const whatsNew = ref(null)
 
 // A new account picks its name right after signing in
 const signedIn = () => {
@@ -129,7 +132,8 @@ onMounted(async () => {
 
   <SyncHint @sign-in="showSignIn = true" />
   <AccountMenu v-if="showAccount" @close="showAccount = false"
-    @sign-in="showAccount = false; showSignIn = true" @pick-name="showAccount = false; showName = true" />
+    @sign-in="showAccount = false; showSignIn = true" @pick-name="showAccount = false; showName = true"
+    @whats-new="showAccount = false; whatsNew.show()" @about="showAccount = false; showAbout = true" />
   <SignInSheet v-if="showSignIn" @close="showSignIn = false" @done="signedIn" />
   <NameSheet v-if="showName" @close="showName = false" />
   
@@ -170,7 +174,8 @@ onMounted(async () => {
   <!-- Toast for PWA updates -->
   <UpdateToast ref="updateToast" />
   <OfflineToast />
-  <WhatsNewSheet />
+  <WhatsNewSheet ref="whatsNew" />
+  <AboutSheet v-if="showAbout" @close="showAbout = false" />
 </template>
 
 <style>
