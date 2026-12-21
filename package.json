@@ -1,7 +1,6 @@
 {
   "name": "dr-denker-app",
   "private": true,
-  "version": "1.0.0",
   "description": "Interactive image puzzle web application with zoom, pan, and crossword features",
   "type": "module",
   "scripts": {

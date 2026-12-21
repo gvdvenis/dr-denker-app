@@ -175,7 +175,7 @@ onMounted(async () => {
   <UpdateToast ref="updateToast" />
   <OfflineToast />
   <WhatsNewSheet ref="whatsNew" />
-  <AboutSheet v-if="showAbout" @close="showAbout = false" />
+  <AboutSheet v-if="showAbout" @close="showAbout = false" @story="showAbout = false; showStory = true" />
 </template>
 
 <style>

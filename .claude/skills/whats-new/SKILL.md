@@ -5,10 +5,10 @@ description: Write the "What's new" entry players see after an update (src/whats
 
 # What's new
 
-`src/whats-new.json` holds the notes the app shows once after an update (`src/components/WhatsNewSheet.vue`). Newest entry first:
+`src/whats-new.json` holds the notes the app shows once after an update (`src/components/WhatsNewSheet.vue`). Newest entry first; its `version` is the app's version, also shown in the About sheet:
 
 ```json
-[{ "id": "2026-12-21", "nl": ["..."], "en": ["..."] }]
+[{ "version": "1.1.0", "nl": ["..."], "en": ["..."] }]
 ```
 
 ## Steps
@@ -22,7 +22,7 @@ description: Write the "What's new" entry players see after an update (src/whats
    Read the diff of a commit when its subject does not say what a player sees.
 2. Keep only what a player notices: new features, changed screens, fixed bugs they could hit, puzzle corrections. Leave out workflows, docs, scripts, refactors and invisible fixes. If nothing is left, add no entry and say so.
 3. Add one entry at the top of the array:
-   - `id`: today's date, `YYYY-MM-DD`; if that id exists, add `-2`, `-3`.
+   - `version`: one step up from the newest entry. Something new for players: middle number (1.1.0 → 1.2.0). Only fixes or corrections: last number (1.1.0 → 1.1.1). The first number only when the user asks. If the newest entry isn't in `origin/main` yet, it is this release's entry: extend it and keep its version.
    - `nl` and `en`: the same 1 to 5 lines, one short sentence each, from the player's view ("je", no technical words). Dutch is the main language; write it first, not as a translation.
    - Most noticeable change first.
 4. Show the lines to the user, then commit the file with the release (it must be in the build that ships these changes).
