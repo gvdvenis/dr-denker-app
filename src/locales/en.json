@@ -114,5 +114,23 @@
     "roll": "Surprise me",
     "save": "That's me",
     "empty": "Enter a name first"
+  },
+  "whatsNew": {
+    "title": "What's new",
+    "version": "Version {version}"
+  },
+  "about": {
+    "title": "About this app",
+    "credits": "The Dr. Denker Christmas puzzle is made and published every year by the newspaper Dagblad van het Noorden. All credit for the puzzle, the pictures and the story goes to its makers and the newspaper.",
+    "subscribe": "Enjoying the puzzle? Consider a subscription to the newspaper. It helps bring Dr. Denker back next year.",
+    "subscribeButton": "See the subscriptions",
+    "site": "Go to dvhn.nl",
+    "tipsTitle": "Tips",
+    "tips": "The tips come from Roderik Emmerink and the puzzlers on the forum of",
+    "disclaimerTitle": "Good to know",
+    "unofficial": "This is an unofficial hobby app, made by Gert van de Venis. It is not made by or connected to Dagblad van het Noorden.",
+    "rights": "The rights to the puzzle, the pictures and the story belong to their makers and publisher.",
+    "notSubmitted": "Your answers are not sent to the newspaper. How to send in your solution is explained at the end of {story}.",
+    "story": "the story"
   }
 }

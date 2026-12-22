@@ -22,6 +22,8 @@
           </div>
           <button class="cta" @click="emit('signIn')">{{ $t('account.signIn') }}</button>
         </template>
+        <button role="menuitem" @click="emit('whatsNew')">✨ {{ $t('whatsNew.title') }}</button>
+        <button role="menuitem" @click="emit('about')">💡 {{ $t('about.title') }}</button>
       </div>
     </div>
   </Teleport>
@@ -33,7 +35,7 @@ import { user, profile, sending, signOut } from '../composables/useSync'
 import { offline } from '../composables/useOnline'
 import { useEscape } from '../composables/useEscape'
 
-const emit = defineEmits<{ close: []; signIn: []; pickName: [] }>()
+const emit = defineEmits<{ close: []; signIn: []; pickName: []; whatsNew: []; about: [] }>()
 useEscape(() => emit('close'))
 const state = computed(() => (offline.value || !navigator.onLine ? 'off' : sending.value ? 'sync' : 'ok'))
 </script>

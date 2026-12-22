@@ -118,7 +118,19 @@ export async function sendCode(email: string, starter: { name: string; emoji: st
     },
   }))
   if (error) throw error
+  localStorage.setItem(PENDING, JSON.stringify({ ...link, email, at: Date.now() }))
 }
+
+// The pending sign-in survives a reload: on Android the e-mail's button can open approve.html in the app's own
+// window, which replaces the app; approve.html then reopens the app, which finishes the sign-in from here
+const PENDING = 'pendingSignIn'
+export function pendingSignIn(): { id: string; secret: string; email: string } | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(PENDING) ?? 'null')
+    return p && Date.now() - p.at < 3600_000 ? p : null // the link is valid for 1 hour
+  } catch { return null }
+}
+export const forgetSignIn = () => localStorage.removeItem(PENDING)
 
 // True once the button in the e-mail was clicked and this app signed in with it
 export async function checkLink(link: { id: string; secret: string }) {
@@ -126,6 +138,7 @@ export async function checkLink(link: { id: string; secret: string }) {
   if (!data) return false
   const { data: result, error } = await busy(supabase.auth.verifyOtp({ token_hash: data as string, type: 'email' }))
   if (error) throw error
+  forgetSignIn()
   user.value = result.user
   return true
 }
@@ -133,6 +146,7 @@ export async function checkLink(link: { id: string; secret: string }) {
 export async function verifyCode(email: string, token: string) {
   const { data, error } = await busy(supabase.auth.verifyOtp({ email, token, type: 'email' }))
   if (error) throw error
+  forgetSignIn()
   user.value = data.user
 }
 

@@ -24,8 +24,15 @@ function measure() {
   down.value = el.scrollTop + el.clientHeight < el.scrollHeight - 4
 }
 
+// Sticky edges stop at the box's padding, not its border: hand the padding to the CSS, which moves them out by it
+function fitPadding() {
+  const el = box.value!
+  const style = getComputedStyle(el)
+  for (const side of ['top', 'bottom', 'left', 'right']) el.style.setProperty(`--sa-${side}`, style.getPropertyValue(`padding-${side}`))
+}
+
 // Content can grow after mounting (data loading, a <details> opening): watch the box and its children
-const observer = new ResizeObserver(measure)
+const observer = new ResizeObserver(() => { fitPadding(); measure() })
 const watchAll = () => {
   observer.disconnect()
   observer.observe(box.value!)
@@ -60,14 +67,15 @@ defineExpose({ box })
   grid-column: 1 / -1;
 }
 
-.sa-top { top: 0; }
-.sa-bottom { bottom: 0; }
+/* The margins put each strip on the box's edge from the start (not after scrolling past the padding) without moving the content */
+.sa-top { top: calc(-1 * var(--sa-top, 0px)); margin: calc(-1 * var(--sa-top, 0px)) 0 var(--sa-top, 0px); }
+.sa-bottom { bottom: calc(-1 * var(--sa-bottom, 0px)); margin: var(--sa-bottom, 0px) 0 calc(-1 * var(--sa-bottom, 0px)); }
 
 .sa-edge::before {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
+  left: calc(-1 * var(--sa-left, 0px));
+  right: calc(-1 * var(--sa-right, 0px));
   height: 10px;
   opacity: 0;
   transition: opacity 0.2s;
