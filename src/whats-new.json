@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.1.1",
+    "nl": [
+      "Puzzel 14 heeft nu 9 vakjes en puzzel 29 heeft er 10."
+    ],
+    "en": [
+      "Puzzle 14 now has 9 letter boxes and puzzle 29 has 10."
+    ]
+  },
+  {
     "version": "1.1.0",
     "nl": [
       "Log in met je e-mailadres: je antwoorden, naam en plaatje staan dan op al je apparaten.",
