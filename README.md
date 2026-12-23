@@ -134,6 +134,50 @@ The project is configured for automatic deployment to GitHub Pages via GitHub Ac
 - Images: 40 PNG files in `public/images/`
 - Solution validation: Client-side only (customizable in `SolutionButton.vue`)
 
+## Privacy
+
+The app works without an account and without sending anything about you. This section lists everything that does
+leave your device, and how long it is kept. Everything is stored in a Supabase project in Frankfurt (EU).
+
+### Anonymous usage counts
+
+To see how many people play and which parts of the app they use, the app adds 1 to a few shared counters. There is
+one counter per day for each thing it counts, shared by everybody (for example "puzzle 7 opened on 24 December: 31").
+No record is kept per visit or per person.
+
+What is counted, at most once per device per day:
+
+- that the app was opened (and in which hour; that one at most once per hour), this week and this month, and
+  whether this device was counted before
+- the country the request comes from, as Cloudflare (Supabase's network) reports it from the IP address
+- the app's language, and whether it runs as an installed app or in a browser
+- which puzzles were opened, and for which puzzles an answer was typed (the puzzle number only, never the answer)
+- whether the tips, the crossword, the story, sign-in, "What's new" or app install were used
+
+What is not stored: IP addresses, a device ID, cookies, the answers you type, or anything else that could tell one
+player from another. To count each thing only once a day, your device remembers what it already counted in its own
+storage (`dr-denker-counted`); that list never leaves the device and is cleared each day. Counts are deleted after
+13 months.
+
+The code: `src/composables/useTelemetry.ts` (app) and `supabase/migrations/20261224000000_usage_counters.sql`
+(database).
+
+### With an account
+
+Signing in is optional; it syncs your answers between devices. Stored for that, until the account is deleted:
+
+- your e-mail address, and the player name and emoji you picked
+- your answers per puzzle, with the time you last changed them
+- the sign-in sessions of your devices (Supabase Auth)
+
+The sign-in code is e-mailed by Brevo, which receives your e-mail address for that. To have your account and answers
+deleted, open an issue on this repository or contact the maintainer.
+
+### Forum tips
+
+Tips are public comments from roderik.net, copied into the app's database. Reading them sends nothing about you
+beyond the counts above.
+
 ## License
 
 MIT

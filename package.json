@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "optimize-images": "node scripts/optimize-images.js",
     "force-optimize": "node scripts/optimize-images.js --force",
-    "generate-icons": "node scripts/generate-pwa-icons.js"
+    "generate-icons": "node scripts/generate-pwa-icons.js",
+    "stats": "bun scripts/stats.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

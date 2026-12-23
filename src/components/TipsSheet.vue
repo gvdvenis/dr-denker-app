@@ -40,11 +40,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import TipThreads from './TipThreads.vue'
 import ScrollArea from './ScrollArea.vue'
 import { useEscape } from '../composables/useEscape'
 import { useForumTips } from '../composables/useForumTips'
+import { track } from '../composables/useTelemetry'
 import { FORUM_URL } from '../edition'
 
 const props = defineProps<{ imageId: number }>()
@@ -58,6 +59,7 @@ onMounted(loadTips)
 const SNAP = 80
 const open = ref(false)
 useEscape(() => (open.value = false), open)
+watch(open, v => v && track('feature', 'puzzletips'))
 const dragging = ref(false)
 const moved = ref(false)
 const drag = ref(0) // px moved in the opening (closed) or closing (open) direction
