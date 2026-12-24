@@ -18,6 +18,7 @@ import AboutSheet from './components/AboutSheet.vue'
 import { startSync, pushAnswer, profile, pendingSignIn } from './composables/useSync'
 import { usePuzzleData } from './composables/usePuzzleData'
 import { useLocalStorage } from './composables/useLocalStorage'
+import { track, trackOpen } from './composables/useTelemetry'
 
 const { locale, t } = useI18n()
 
@@ -35,6 +36,7 @@ const whatsNew = ref(null)
 // A new account picks its name right after signing in
 const signedIn = () => {
   showSignIn.value = false
+  track('feature', 'signin')
   if (!profile.value.picked) showName.value = true
 }
 
@@ -106,12 +108,20 @@ const closeCrossword = () => {
 }
 
 const handleSolutionSubmit = (imageId, answer) => {
+  if (answer) track('answer', imageId)
   saveSolution(imageId, answer)
   pushAnswer(imageId)
 }
 
+// Anonymous usage counters (README.md, Privacy)
+watch([showZoom, selectedImageId], ([open, id]) => open && track('puzzle', id))
+for (const [shown, name] of [[showTips, 'tips'], [showCrossword, 'crossword'], [showStory, 'story']]) watch(shown, v => v && track('feature', name))
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && trackOpen())
+window.addEventListener('appinstalled', () => track('feature', 'install'))
+
 // Initialize on mount
 onMounted(async () => {
+  trackOpen()
   await loadPuzzleData()
   loadSolutions()
   startSync()
@@ -135,7 +145,7 @@ onMounted(async () => {
   <SyncHint @sign-in="showSignIn = true" />
   <AccountMenu v-if="showAccount" @close="showAccount = false"
     @sign-in="showAccount = false; showSignIn = true" @pick-name="showAccount = false; showName = true"
-    @whats-new="showAccount = false; whatsNew.show()" @about="showAccount = false; showAbout = true" />
+    @whats-new="showAccount = false; whatsNew.show(); track('feature', 'whatsnew')" @about="showAccount = false; showAbout = true" />
   <SignInSheet v-if="showSignIn" @close="showSignIn = false" @done="signedIn" />
   <NameSheet v-if="showName" @close="showName = false" />
   
