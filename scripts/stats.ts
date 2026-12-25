@@ -30,7 +30,7 @@ const brevo = (path: string) => fetch('https://api.brevo.com/v3/' + path, { head
 const supa = (path: string) => !env.SUPABASE_ACCESS_TOKEN ? Promise.resolve(null) :
   fetch('https://api.supabase.com' + path, { headers: { Authorization: 'Bearer ' + env.SUPABASE_ACCESS_TOKEN } }).then(r => r.ok ? r.json() : null, () => null)
 
-const [counters, users, [db], [mau], account, mail, project, apiCounts] = await Promise.all([
+const [counters, users, [db], [mau], account, mail, project, apiCounts, forum] = await Promise.all([
   sql`select day::text as day, metric, key, n from public.usage_counters where day > current_date - 400`,
   sql`select u.email, u.raw_user_meta_data->>'display_name' as name, u.raw_user_meta_data->>'emoji' as emoji, u.created_at,
     (select max(coalesce(s.refreshed_at, s.updated_at)) from auth.sessions s where s.user_id = u.id) as last_active,
@@ -45,6 +45,8 @@ const [counters, users, [db], [mau], account, mail, project, apiCounts] = await 
   supa('/v1/projects/' + REF),
   // shortcut: egress, Edge Function and Realtime meters (/v2/organizations/{slug}/usage/meters) answer 403 "not available yet"; add them once they open
   supa('/v1/projects/' + REF + '/analytics/endpoints/usage.api-counts?interval=7day'),
+  // date is WordPress site time, so its first 10 characters are the forum's own day
+  sql`select left(date, 10) as day, count(*)::int as n, count(distinct author)::int as authors from public.forum_tips group by 1`,
 ])
 sql.close()
 
@@ -166,6 +168,9 @@ const html = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="v
   puzzleBars('Puzzles opened, last 30 days', 'puzzle', 'devices', 'per puzzle') +
   puzzleBars('Answers typed, last 30 days', 'answer', 'devices', 'shows how far people get') +
   bars('Time of day', 'opens', Array.from({ length: 24 }, (_, h) => ({ label: String(h).padStart(2, '0') + ':00', n: sum('hour', since30, String(h).padStart(2, '0')) })), (l, i) => i % 3 === 0 ? l.slice(0, 2) : '', 'app opens per hour, last 30 days') +
+'</div><h2>Is the forum still busy?</h2><div class="grid">' +
+  bars('Comments on roderik.net per day', 'comments', last30.map(d => ({ label: d, n: forum.find((f: any) => f.day === d)?.n ?? 0 })), dayTick) +
+  bars('People commenting per day', 'people', last30.map(d => ({ label: d, n: forum.find((f: any) => f.day === d)?.authors ?? 0 })), dayTick, 'by forum name') +
 '</div>' + details + '</main></html>'
 
 const out = root + 'stats/index.html'
