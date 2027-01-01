@@ -27,7 +27,7 @@ import { offline } from '../composables/useOnline'
   top: calc(env(safe-area-inset-top) + var(--top-bar-height) + 8px);
   left: 50%;
   transform: translateX(-50%);
-  background: var(--color-dark);
+  background: var(--bg-toast);
   color: var(--color-white);
   padding: var(--spacing-md) var(--spacing-2xl);
   border-radius: var(--radius-pill);

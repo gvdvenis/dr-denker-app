@@ -8,6 +8,22 @@
     
     <!-- PWA Meta Tags -->
     <meta name="theme-color" content="#f5f5f5" />
+    <!-- Light or dark, decided here only and before the first paint; the choice is set in src/composables/useTheme.ts -->
+    <script>
+      (function () {
+        var device = matchMedia('(prefers-color-scheme: dark)')
+        var current = null
+        try { current = localStorage.getItem('dr-denker-theme') } catch (e) { /* storage blocked: follow the device */ }
+        window.__applyTheme = function (choice) {
+          current = choice
+          var dark = choice === 'dark' || (choice !== 'light' && device.matches)
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+          document.querySelector('meta[name="theme-color"]').content = dark ? '#121212' : '#f5f5f5'
+        }
+        window.__applyTheme(current)
+        device.addEventListener('change', function () { window.__applyTheme(current) })
+      })()
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Dr. Denker" />
@@ -58,6 +74,10 @@
         color: #1d1b18;
         animation: splash-in 0.8s 0.2s ease-out both;
       }
+      :root[data-theme="dark"] #splash { background: #121212; }
+      :root[data-theme="dark"] #splash h1 { color: #ececec; }
+      /* A soft glow, or the icon's black hat vanishes */
+      :root[data-theme="dark"] #splash img { filter: drop-shadow(0 0 2px #8a8a8a); }
       #splash.hide {
         opacity: 0;
         pointer-events: none;

@@ -48,13 +48,13 @@ const state = computed(() => (offline.value || browserOffline.value ? 'off' : se
   top: 10px;
   width: 42px;
   height: 42px;
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: var(--shadow-base);
 }
 
 .account-avatar.out {
   border-color: var(--color-gray-lighter);
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-gray-light);
 }
 
@@ -101,7 +101,7 @@ const state = computed(() => (offline.value || browserOffline.value ? 'off' : se
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  border: 2px solid var(--color-white);
+  border: 2px solid var(--color-surface);
   background: var(--color-success);
 }
 

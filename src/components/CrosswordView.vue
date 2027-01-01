@@ -126,9 +126,11 @@ const maxTotalBoxes = computed(() => {
 }
 
 .crossword-container {
-  background: var(--color-white);
+  background: var(--color-surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
+  outline: 1px solid var(--color-outline);
+  outline-offset: -1px;
   max-width: 1200px;
   max-height: 90vh;
   width: 100%;
@@ -143,7 +145,7 @@ const maxTotalBoxes = computed(() => {
   align-items: center;
   padding: 6px 8px 6px 16px;
   border-bottom: 1px solid var(--color-gray-lightest);
-  background: var(--color-bg-light);
+  background: var(--color-bar);
 }
 
 .crossword-header h2 {
@@ -152,7 +154,7 @@ const maxTotalBoxes = computed(() => {
   color: var(--color-dark);
 }
 
-/* Plain dark cross in the light header */
+/* Plain cross in the header */
 .close-btn {
   width: 40px;
   height: 40px;
@@ -220,7 +222,7 @@ const maxTotalBoxes = computed(() => {
   justify-content: center;
   font-weight: var(--font-weight-bold);
   font-size: var(--font-size-base);
-  background: var(--color-white);
+  background: var(--color-surface);
   flex-shrink: 0;
 }
 
@@ -236,14 +238,14 @@ const maxTotalBoxes = computed(() => {
 
 .answer-box.solution-index.filled {
   background: var(--color-success-lighter);
-  color: var(--color-success-darkest);
+  color: var(--color-key-filled);
   border-color: var(--color-success-darker);
 }
 
 .crossword-footer {
   padding: 6px 16px;
   border-top: 1px solid var(--color-gray-lightest);
-  background: var(--color-bg-light);
+  background: var(--color-bar);
 }
 
 .progress-info {
@@ -261,6 +263,7 @@ const maxTotalBoxes = computed(() => {
   
   .crossword-container {
     border-radius: 0;
+    outline: none;
     max-height: 100dvh;
     height: 100dvh;
   }

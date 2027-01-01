@@ -49,7 +49,7 @@ h4 { margin: 18px 0 4px; }
 p { margin: 0 0 10px; }
 ul { margin: 0; padding-left: 20px; }
 li + li { margin-top: 6px; }
-a, .story { color: var(--color-info-dark); }
+a, .story { color: var(--color-link); }
 .version { margin: 4px 0 12px; text-align: center; font-size: var(--font-size-sm); color: var(--color-gray-light); }
 .story { padding: 0; border: none; background: none; font: inherit; text-decoration: underline; cursor: pointer; }
 

@@ -10,6 +10,7 @@ on:
       - '.github/**'
       - '**/*.md'
       - 'scripts/stats.ts'
+      - 'scripts/*.check.js'
       - '.claude/**'
   pull_request:
     branches:

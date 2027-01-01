@@ -53,9 +53,11 @@ onMounted(async () => {
 }
 
 .story-container {
-  background: var(--color-white);
+  background: var(--color-surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
+  outline: 1px solid var(--color-outline);
+  outline-offset: -1px;
   max-width: 1200px;
   max-height: 90vh;
   width: 100%;
@@ -70,7 +72,7 @@ onMounted(async () => {
   align-items: center;
   padding: 6px 8px 6px 16px;
   border-bottom: 1px solid var(--color-gray-lightest);
-  background: var(--color-bg-light);
+  background: var(--color-bar);
 }
 
 .story-header h2 {
@@ -79,7 +81,7 @@ onMounted(async () => {
   color: var(--color-dark);
 }
 
-/* Plain dark cross in the light header */
+/* Plain cross in the header */
 .close-btn {
   width: 40px;
   height: 40px;
@@ -100,15 +102,16 @@ onMounted(async () => {
 
 .story-content {
   flex: 1;
-  background: #f4efe4;
+  background: var(--story-paper);
 }
 
 .story-error {
   padding: 2rem;
   text-align: center;
+  color: #1d1b18;
 }
 
-/* Newspaper look */
+/* Newspaper look: light paper with dark ink, also in the dark look */
 .newspaper {
   max-width: 1050px;
   margin: 0 auto;
@@ -119,7 +122,7 @@ onMounted(async () => {
   line-height: 1.55;
   column-count: 3;
   column-gap: 2rem;
-  column-rule: 1px solid #cfc6b4;
+  column-rule: 1px solid var(--story-rule);
 }
 
 .newspaper :deep(.kicker) {
@@ -187,8 +190,8 @@ onMounted(async () => {
   margin-top: 1.5rem;
   padding: 1rem 1.25rem;
   border: 1px solid #1d1b18;
-  box-shadow: 4px 4px 0 #cfc6b4;
-  background: #fbf8f1;
+  box-shadow: 4px 4px 0 var(--story-rule);
+  background: var(--story-info);
   font-family: system-ui, sans-serif;
   font-size: 0.92rem;
   columns: 2;
@@ -234,6 +237,7 @@ onMounted(async () => {
 
   .story-container {
     border-radius: 0;
+    outline: none;
     max-height: 100vh;
     height: 100%;
   }

@@ -32,7 +32,7 @@ const dismiss = () => { seen.value = true; localStorage.setItem(KEY, '1') }
   align-items: center;
   gap: 8px 10px;
   padding: 12px 12px 12px 14px;
-  background: var(--color-dark);
+  background: var(--bg-toast);
   color: var(--color-white);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
@@ -48,7 +48,7 @@ const dismiss = () => { seen.value = true; localStorage.setItem(KEY, '1') }
   right: 18px;
   width: 12px;
   height: 12px;
-  background: var(--color-dark);
+  background: var(--bg-toast);
   transform: rotate(45deg);
 }
 

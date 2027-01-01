@@ -91,9 +91,9 @@ watch(
 .thumbnail-carousel {
   position: relative;
   height: 130px;
-  background: var(--color-dark);
+  background: var(--bg-zoom);
   padding: 15px;
-  border-top: 2px solid #444;
+  border-top: 2px solid var(--color-zoom-line);
   flex-shrink: 0;
 }
 
@@ -146,6 +146,7 @@ watch(
   position: absolute;
   left: 4px;
   bottom: 4px;
+  background: rgba(0, 0, 0, 0.75); /* on a picture: the same in both looks */
   pointer-events: none;
 }
 
@@ -167,6 +168,11 @@ watch(
   font-weight: 800;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
   pointer-events: none;
+}
+
+:root[data-theme="dark"] .thumbnail-letter {
+  background: var(--color-surface);
+  color: var(--color-success-darkest);
 }
 
 .thumbnail:hover {

@@ -4,6 +4,8 @@
 
 /* --- CSS Custom Properties --- */
 :root {
+  color-scheme: light;
+
   /* Colors - Success/Primary */
   --color-success: #4CAF50;
   --color-success-dark: #45a049;
@@ -34,12 +36,35 @@
   --color-gray-lightest: #e0e0e0;
   --color-bg-light: #f5f5f5;
   --color-bg-lighter: #f0f0f0;
-  --color-white: #fff;
+  --color-white: #fff; /* white on a coloured background, in both looks; panels use --color-surface */
   
   /* Backgrounds */
   --bg-overlay: rgba(0, 0, 0, 0.5);
   --bg-overlay-dark: rgba(0, 0, 0, 0.7);
   --bg-badge: rgba(0, 0, 0, 0.75);
+
+  /* By use; each has its own dark value below */
+  --color-surface: #fff; /* panels, cards, bars, menus, pills, answer boxes */
+  --color-page-narrow: #fff; /* home screen page at 768px and below */
+  --color-bar: #f5f5f5; /* header and footer of the answer sheet, header of the story */
+  --color-hover: #f5f5f5;
+  --color-outline: transparent; /* edge of floating panels, only visible in dark */
+  --color-link: #1976D2;
+  --color-success-text: #45a049;
+  --color-key-filled: #1b5e20; /* letter in a filled key box of the answer sheet */
+  --color-warning-text: #e65100;
+  --color-tile: #fff; /* answer tiles in the opened puzzle */
+  --color-tile-line: #bdbdbd;
+  --color-tile-key: #4CAF50;
+  --color-tile-key-text: #fff;
+  --color-zoom-line: #444;
+  --bg-zoom: #333; /* opened puzzle, thumbnail strip */
+  --bg-toast: #333;
+  --bg-sheet-backdrop: rgba(0, 0, 0, 0.4);
+  --scroll-shadow: rgba(0, 0, 0, 0.1);
+  --story-paper: #f4efe4;
+  --story-rule: #cfc6b4;
+  --story-info: #fbf8f1;
   
   /* Shadows */
   --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.15);
@@ -88,6 +113,56 @@
   --top-bar-height: 52px;
   /* Space the floating toolbar takes at the bottom of the home screen */
   --dock-clearance: calc(72px + env(safe-area-inset-bottom));
+}
+
+/* --- Dark look: data-theme is set by the script in index.html --- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  background: var(--color-bg-light);
+
+  --color-success-darker: #66bb6a;
+  --color-success-darkest: #9bd99e;
+  --color-success-light-bg: #1f3322;
+  --color-success-lighter: #2e6b33;
+  --color-danger-darker: #ff8a80;
+  --color-info: #1976D2;
+  --color-info-dark: #1565C0;
+  --color-dark: #ececec;
+  --color-gray: #bdbdbd;
+  --color-gray-light: #a3a3a3;
+  --color-gray-lighter: #4a4a4a;
+  --color-gray-lightest: #333;
+  --color-bg-light: #121212;
+  --color-bg-lighter: #333;
+  --bg-overlay-dark: rgba(0, 0, 0, 0.75);
+  --bg-badge: #3d3d3d;
+
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.5);
+  --shadow-base: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.6);
+
+  --color-surface: #1e1e1e;
+  --color-page-narrow: #121212;
+  --color-bar: #262626;
+  --color-hover: #2c2c2c;
+  --color-outline: #3a3a3a;
+  --color-link: #7ab8f5;
+  --color-success-text: #9bd99e;
+  --color-key-filled: #eaffea;
+  --color-warning-text: #ffb74d;
+  --color-tile: #2c2c2c;
+  --color-tile-line: #4a4a4a;
+  --color-tile-key: #66bb6a;
+  --color-tile-key-text: #07220a;
+  --color-zoom-line: #333;
+  --bg-zoom: #121212;
+  --bg-toast: #3d3d3d;
+  --bg-sheet-backdrop: rgba(0, 0, 0, 0.6);
+  --scroll-shadow: rgba(0, 0, 0, 0.45);
+  --story-paper: #dcd7cb;
+  --story-rule: #b3aa97;
+  --story-info: #e6e1d5;
 }
 
 /* No browser scrollbars anywhere; scrolling boxes use ScrollArea for their cues */

@@ -53,7 +53,7 @@ header {
   display: flex;
   align-items: center;
   padding: 6px 8px 6px 16px;
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: var(--shadow-sm);
   /* Above the list, so its shadow falls over the tips instead of under them */
   position: relative;
@@ -80,8 +80,9 @@ h2 { flex: 1; margin: 0; font-size: var(--font-size-base); }
 /* The header casts its own shadow already */
 .tips-content :deep(.sa-top) { display: none; }
 
-details { background: var(--color-white); border-radius: var(--radius-lg); margin-bottom: 6px; padding: 0 12px; }
+details { background: var(--color-surface); border-radius: var(--radius-lg); margin-bottom: 6px; padding: 0 12px; }
 details.empty { opacity: 0.55; }
+:root[data-theme="dark"] details.empty { opacity: 0.85; } /* still readable */
 details[open] { padding-bottom: 4px; }
 summary { display: flex; align-items: center; gap: 10px; padding: 8px 0; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
@@ -100,16 +101,16 @@ summary .muted { flex: 1; }
   place-items: center;
   border: 1.5px solid var(--color-gray-lighter);
   border-radius: 50%;
-  background: var(--color-white);
-  color: var(--color-info-dark);
+  background: var(--color-surface);
+  color: var(--color-link);
   cursor: pointer;
 }
 
 .go-btn svg { width: 18px; height: 18px; }
 
 @media (hover: hover) and (pointer: fine) {
-  .go-btn:hover { border-color: var(--color-info); background: var(--color-bg-light); }
+  .go-btn:hover { border-color: var(--color-info); background: var(--color-hover); }
 }
 
-.forum-link { display: block; margin-top: 12px; color: var(--color-info-dark); }
+.forum-link { display: block; margin-top: 12px; color: var(--color-link); }
 </style>

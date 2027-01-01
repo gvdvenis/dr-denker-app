@@ -5,12 +5,36 @@
 This application uses a centralized theme system with CSS custom properties defined in `src/style.css`. All components should use these variables and utility classes instead of hard-coded values.
 
 ### Key CSS Variables:
-- **Colors**: `--color-success`, `--color-danger`, `--color-info`, `--color-white`, etc.
+- **Colors**: `--color-success`, `--color-danger`, `--color-info`, `--color-dark` (text), etc.
 - **Shadows**: `--shadow-success`, `--shadow-danger`, `--shadow-base`, etc.
 - **Spacing**: `--spacing-md` (12px), `--spacing-2xl` (24px), etc.
 - **Border Radius**: `--radius-pill` (50px), `--radius-lg` (12px), `--radius-circle` (50%)
 - **Transitions**: `--transition-all`, `--transition-base`
 - **Typography**: `--font-size-base`, `--font-weight-bold`, etc.
+
+### Light and Dark Look:
+The script in `index.html` sets `data-theme="light"` or `"dark"` on `<html>`. Every colour variable has its light value in `:root` and, when it differs, its dark value in `:root[data-theme="dark"]`. Check every screen in both looks.
+
+**`--color-white` means "white on a coloured background"** (text on a green, blue or red button) and stays white in the dark. Never use it as the background of a panel: use `--color-surface`. In the same way `--color-dark` is the text colour and turns light in the dark: never use it as a background.
+
+| Variable | Used for |
+|---|---|
+| `--color-surface` | panels, cards, bars, menus, pills, answer boxes |
+| `--color-page-narrow` | home screen page at 768px and below |
+| `--color-bar` | header and footer of the answer sheet, header of the story |
+| `--color-hover` | hover in menu, dock and tips; choices in the name sheet |
+| `--color-outline` | edge of floating panels, transparent in light; draw it with `outline: 1px solid` and `outline-offset: -1px` |
+| `--color-link` | links and blue text (`--color-info-dark` is only for button hover) |
+| `--color-success-text` | green text of the answer pill and the "ask a hint" button |
+| `--color-key-filled` | letter in a filled key box of the answer sheet |
+| `--color-warning-text` | connection warning in the account menu |
+| `--color-tile`, `--color-tile-line` | answer tiles in the opened puzzle |
+| `--color-tile-key`, `--color-tile-key-text` | key tile there |
+| `--bg-zoom`, `--color-zoom-line` | opened puzzle, thumbnail strip |
+| `--bg-toast` | offline message, sync hint |
+| `--bg-sheet-backdrop` | behind a sheet |
+| `--scroll-shadow` | edge shadows of `ScrollArea` |
+| `--story-paper`, `--story-rule`, `--story-info` | story page; it stays light paper with `#1d1b18` ink in both looks |
 
 ## Button Styling Guidelines
 

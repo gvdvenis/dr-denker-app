@@ -131,7 +131,7 @@ onUnmounted(() => removeEventListener('scroll', onScroll))
   align-items: center;
   gap: 4px;
   padding: 0 58px 0 12px;
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: var(--shadow-sm);
   z-index: 100;
   transition: transform 0.25s ease;
@@ -167,9 +167,11 @@ onUnmounted(() => removeEventListener('scroll', onScroll))
   align-items: center;
   gap: 4px;
   padding: 5px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-md);
+  outline: 1px solid var(--color-outline);
+  outline-offset: -1px;
 }
 
 .dock-btn,
@@ -177,7 +179,7 @@ onUnmounted(() => removeEventListener('scroll', onScroll))
   height: 36px;
   border: none;
   background: none;
-  color: var(--color-info-dark);
+  color: var(--color-link);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -203,7 +205,7 @@ onUnmounted(() => removeEventListener('scroll', onScroll))
 @media (hover: hover) and (pointer: fine) {
   .dock-btn:hover,
   .dock-progress:hover {
-    background: var(--color-bg-light);
+    background: var(--color-hover);
   }
 }
 
@@ -258,7 +260,7 @@ onUnmounted(() => removeEventListener('scroll', onScroll))
   cursor: pointer;
   padding: 0.3rem;
   border-radius: 0.5rem;
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
@@ -285,6 +287,30 @@ onUnmounted(() => removeEventListener('scroll', onScroll))
   filter: blur(1.5px);
 }
 
+/* Dark look: pictures slightly dimmed, full brightness while the card is hovered. One filter replaces
+   the other, so the blur of solved pictures is repeated here */
+:root[data-theme="dark"] .puzzle-image {
+  filter: brightness(0.84);
+}
+
+:root[data-theme="dark"] .grid-item.solved .puzzle-image {
+  filter: blur(1.5px) brightness(0.84);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="dark"] .grid-item:hover .puzzle-image {
+    filter: none;
+  }
+
+  :root[data-theme="dark"] .grid-item.solved:hover .puzzle-image {
+    filter: blur(1.5px);
+  }
+
+  :root[data-theme="dark"] .grid-item.solved .puzzle-image:hover {
+    filter: blur(0);
+  }
+}
+
 .puzzle-image {
   width: 100%;
   flex: 1;
@@ -302,7 +328,7 @@ onUnmounted(() => removeEventListener('scroll', onScroll))
   white-space: nowrap;
 }
 
-/* Highlighted-column letter: white disc, dark green letter, green ring */
+/* Highlighted-column letter: disc in the surface colour, green letter, green ring */
 .key-letter {
   position: absolute;
   top: 0.6em;
@@ -315,8 +341,8 @@ onUnmounted(() => removeEventListener('scroll', onScroll))
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #fff;
-  color: #1b5e20;
+  background: var(--color-surface);
+  color: var(--color-success-darkest);
   border: 2px solid var(--color-success);
   font-size: max(15px, 1.3em);
   font-weight: 800;
@@ -352,7 +378,7 @@ onUnmounted(() => removeEventListener('scroll', onScroll))
 @media (max-width: 768px) and (min-width: 501px) {
   .puzzle-grid {
     padding: 0;
-    background: white;
+    background: var(--color-page-narrow);
   }
   
   .grid-container {
@@ -370,7 +396,7 @@ onUnmounted(() => removeEventListener('scroll', onScroll))
 @media (max-width: 500px) {
   .puzzle-grid {
     padding: 0;
-    background: white;
+    background: var(--color-page-narrow);
   }
   
   .grid-container {

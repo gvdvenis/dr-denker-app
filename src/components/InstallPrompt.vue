@@ -69,7 +69,7 @@ window.addEventListener('appinstalled', () => { mode.value = null })
   align-items: center;
   gap: var(--spacing-md);
   padding: var(--spacing-md) var(--spacing-lg);
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-dark);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);

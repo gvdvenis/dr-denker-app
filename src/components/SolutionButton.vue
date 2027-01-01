@@ -269,10 +269,10 @@ watch(() => props.imageId, () => {
 .letter-box.filled { border-color: var(--color-success); }
 .letter-box.cursor { border-color: var(--color-dark); }
 
-/* Light pill with a green outline */
+/* Pill with a green outline */
 .solution-pill {
-  background: #fff;
-  color: var(--color-success-dark, #2e7d32);
+  background: var(--color-surface);
+  color: var(--color-success-text);
   border: 2px solid var(--color-success);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
 }
@@ -288,7 +288,7 @@ watch(() => props.imageId, () => {
   background: var(--color-success);
   opacity: 0.5;
 }
-.pill-check { background: #fff; color: var(--color-success); border: 2px solid var(--color-success); }
+.pill-check { background: var(--color-surface); color: var(--color-success); border: 2px solid var(--color-success); }
 .pill-check:hover { background: var(--color-success); color: #fff; }
 
 </style>
