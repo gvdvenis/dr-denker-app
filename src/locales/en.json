@@ -88,6 +88,12 @@
       "ok": "Answers up to date on all your devices",
       "sync": "Sending answers…",
       "off": "Offline: your answers follow once you are back online"
+    },
+    "theme": {
+      "label": "Appearance",
+      "auto": "Auto",
+      "light": "Light",
+      "dark": "Dark"
     }
   },
   "signIn": {

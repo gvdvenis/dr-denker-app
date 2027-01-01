@@ -24,6 +24,12 @@
         </template>
         <button role="menuitem" @click="emit('whatsNew')">✨ {{ $t('whatsNew.title') }}</button>
         <button role="menuitem" @click="emit('about')">💡 {{ $t('about.title') }}</button>
+        <div class="theme" role="group" aria-labelledby="theme-label">
+          <span id="theme-label">🌗 {{ $t('account.theme.label') }}</span>
+          <div class="theme-bar">
+            <button v-for="value in THEMES" :key="value" role="menuitemradio" :aria-checked="theme === value" @click="setTheme(value)">{{ $t(`account.theme.${value}`) }}</button>
+          </div>
+        </div>
       </div>
     </div>
   </Teleport>
@@ -34,6 +40,7 @@ import { computed } from 'vue'
 import { user, profile, sending, signOut } from '../composables/useSync'
 import { offline } from '../composables/useOnline'
 import { useEscape } from '../composables/useEscape'
+import { theme, setTheme, THEMES } from '../composables/useTheme'
 
 const emit = defineEmits<{ close: []; signIn: []; pickName: []; whatsNew: []; about: [] }>()
 useEscape(() => emit('close'))
@@ -53,7 +60,7 @@ const state = computed(() => (offline.value || !navigator.onLine ? 'off' : sendi
   right: 8px;
   width: min(300px, calc(100vw - 16px));
   padding: 6px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--color-gray-lightest);
@@ -86,8 +93,8 @@ const state = computed(() => (offline.value || !navigator.onLine ? 'off' : sendi
 .who { display: flex; flex-direction: column; min-width: 0; }
 .who small { color: var(--color-gray-light); overflow: hidden; text-overflow: ellipsis; }
 .state.ok { color: var(--color-success-darkest, #1b5e20); }
-.state.sync { color: var(--color-info-dark); }
-.state.off { color: #e65100; }
+.state.sync { color: var(--color-link); }
+.state.off { color: var(--color-warning-text); }
 
 button {
   display: block;
@@ -102,7 +109,7 @@ button {
   cursor: pointer;
 }
 
-button:hover { background: var(--color-bg-light); }
+button:hover { background: var(--color-hover); }
 
 .cta {
   margin-top: 4px;
@@ -114,4 +121,33 @@ button:hover { background: var(--color-bg-light); }
 }
 
 .cta:hover { background: var(--color-info-dark); }
+
+.theme {
+  margin-top: 4px;
+  padding: 10px 10px 8px;
+  border-top: 1px solid var(--color-gray-lightest);
+  color: var(--color-dark);
+}
+
+.theme-bar {
+  display: flex;
+  margin-top: 8px;
+  padding: 3px;
+  background: var(--color-hover);
+  border: 1px solid var(--color-gray-lightest);
+  border-radius: var(--radius-pill);
+}
+
+.theme-bar button {
+  flex: 1 1 0;
+  padding: 7px 4px;
+  border-radius: var(--radius-pill);
+  text-align: center;
+}
+
+.theme-bar button[aria-checked="true"] {
+  background: var(--color-surface);
+  box-shadow: 0 0 0 2px var(--color-success);
+  font-weight: 700;
+}
 </style>

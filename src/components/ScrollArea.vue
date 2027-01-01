@@ -81,8 +81,8 @@ defineExpose({ box })
   transition: opacity 0.2s;
 }
 
-.sa-top::before { top: 0; background: linear-gradient(rgba(0, 0, 0, 0.1), transparent); }
-.sa-bottom::before { bottom: 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.1)); }
+.sa-top::before { top: 0; background: linear-gradient(var(--scroll-shadow), transparent); }
+.sa-bottom::before { bottom: 0; background: linear-gradient(transparent, var(--scroll-shadow)); }
 .more-up .sa-top::before,
 .more-down .sa-bottom::before { opacity: 1; }
 
@@ -95,7 +95,7 @@ defineExpose({ box })
   margin-left: -13px;
   padding: 3px;
   border-radius: 50%;
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-gray-light);
   box-shadow: var(--shadow-base);
   opacity: 0;

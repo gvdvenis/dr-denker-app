@@ -88,6 +88,12 @@
       "ok": "Antwoorden bijgewerkt op al je apparaten",
       "sync": "Antwoorden versturen…",
       "off": "Offline: je antwoorden gaan mee zodra je weer online bent"
+    },
+    "theme": {
+      "label": "Weergave",
+      "auto": "Auto",
+      "light": "Licht",
+      "dark": "Donker"
     }
   },
   "signIn": {
