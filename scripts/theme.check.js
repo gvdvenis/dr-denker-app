@@ -20,7 +20,8 @@ const BROWSER = [
 const KEY = 'dr-denker-theme'
 const EDITION = readFileSync('src/edition.ts', 'utf8').match(/EDITION = (\d+)/)[1]
 const REF = readFileSync('src/supabase.ts', 'utf8').match(/https:\/\/(\w+)\.supabase\.co/)[1]
-const VERSION = JSON.parse(readFileSync('src/whats-new.json', 'utf8'))[0].version
+const [NEWEST, PREVIOUS] = JSON.parse(readFileSync('src/whats-new.json', 'utf8'))
+const VERSION = NEWEST.version
 const DARK = 'rgb(18, 18, 18)', LIGHT = 'rgb(245, 245, 245)'
 
 /* --- Browser, over the DevTools protocol --- */
@@ -43,7 +44,7 @@ async function until(check, what) {
 }
 
 // A page in its own empty profile; `device` is the device's own setting, `init` runs before the page's scripts
-async function open({ device = 'light', width = 1280, init = '', lang = 'nl' } = {}) {
+async function open({ device = 'light', width = 1280, height = 800, init = '', lang = 'nl' } = {}) {
   const { browserContextId } = await send('Target.createBrowserContext')
   const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId })
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
@@ -54,7 +55,7 @@ async function open({ device = 'light', width = 1280, init = '', lang = 'nl' } =
   await cmd('Network.enable')
   await cmd('Network.setBypassServiceWorker', { bypass: true })
   await cmd('Network.setBlockedURLs', { urls: ['*supabase.co*', '*roderik.net*'] })
-  await cmd('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false })
+  await cmd('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
   await cmd('Emulation.setLocaleOverride', { locale: lang })
   await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(navigator, 'language', { get: () => '${lang}' });${init}` })
   const page = {
@@ -271,7 +272,7 @@ for (const [who, init] of [['signed out', ''], ['signed in', SESSION]]) {
     await page.openMenu()
     assert.equal(await page.eval(`!!document.querySelector('.menu .who')`), who === 'signed in')
     const block = await page.eval(`(() => {
-      const t = document.querySelector('.menu').lastElementChild, b = [...t.querySelectorAll('button')]
+      const t = [...document.querySelector('.menu').children].filter(e => !e.matches('.sa-edge')).at(-1), b = [...t.querySelectorAll('button')]
       return { label: document.getElementById(t.getAttribute('aria-labelledby')).textContent, role: t.getAttribute('role'), before: t.previousElementSibling.textContent,
         line: getComputedStyle(t).borderTopWidth, texts: b.map(x => x.textContent), roles: b.map(x => x.getAttribute('role')), checked: b.map(x => x.getAttribute('aria-checked')),
         widths: new Set(b.map(x => Math.round(x.getBoundingClientRect().width))).size }
@@ -280,6 +281,29 @@ for (const [who, init] of [['signed out', ''], ['signed in', SESSION]]) {
       roles: Array(3).fill('menuitemradio'), checked: ['true', 'false', 'false'], widths: 1 })
   })
 }
+
+for (const [width, height] of [[740, 360], [667, 375], [740, 320]]) for (const [who, init] of [['signed out', ''], ['signed in', SESSION]]) {
+  check(`phone held sideways, ${width}x${height}, ${who}: the menu scrolls to the three buttons and they can be tapped`, { width, height, init: SEEN + init }, async page => {
+    await page.noSplash()
+    await page.openMenu()
+    assert(await page.eval(`document.querySelector('.menu').getBoundingClientRect().bottom <= innerHeight`))
+    const [x, y] = await page.eval(`(() => { const r = document.querySelector('.menu').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] })()`)
+    await page.cmd('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: 1000 })
+    await until(() => page.eval(`(() => { const m = document.querySelector('.menu'); return m.scrollTop + m.clientHeight >= m.scrollHeight - 1 })()`), 'scrolled down')
+    for (const [n, theme] of [[2, 'dark'], [1, 'light'], [0, 'light']]) {
+      const at = await page.eval(`(() => { const r = document.querySelectorAll('.theme-bar button')[${n}].getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, bottom: r.bottom } })()`)
+      assert(at.bottom <= height)
+      for (const type of ['mousePressed', 'mouseReleased']) await page.cmd('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1 })
+      await until(() => page.eval(`document.querySelectorAll('.theme-bar button')[${n}].getAttribute('aria-checked') === 'true' && document.documentElement.dataset.theme === '${theme}'`), theme)
+    }
+  })
+}
+
+check('the menu shows no scroll arrow when it fits', { init: SEEN }, async page => {
+  await page.openMenu()
+  await new Promise(r => setTimeout(r, 300))
+  assert.equal(await page.eval(`document.querySelector('.menu').matches('.more-up, .more-down')`), false)
+})
 
 check('menu block in English', { lang: 'en' }, async page => {
   await page.openMenu()
@@ -325,7 +349,7 @@ for (const [n, choice, device, background] of [[2, 'dark', 'light', DARK], [1, '
     await page.load()
     await page.noSplash()
     await (choice === 'dark' ? isDark : isLight)(page)
-    const frames = await page.eval('[...new Set(__frames)]')
+    const frames = await page.eval('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r([...new Set(__frames)]))))')
     assert.deepEqual(frames.toSorted(), [`${choice} no splash`, `${choice} ${background}`])
     await page.openMenu()
     assert.equal(await page.eval(`document.querySelectorAll('.theme-bar button')[${n}].getAttribute('aria-checked')`), 'true')
@@ -498,9 +522,10 @@ check('the thumbnail numbers and the line where the loop starts are the same in 
   assert.equal(await page.eval(`getComputedStyle(document.querySelector('.loop-start'), '::before').backgroundColor`), WHITE)
 })
 
-check('a returning player gets the "Wat is er nieuw" entry about the dark look', { init: `localStorage.setItem('dr-denker-whats-new', '1.1.1')` }, async page => {
+check('a returning player gets the newest "Wat is er nieuw" entry', { init: `localStorage.setItem('dr-denker-whats-new', '${PREVIOUS.version}')` }, async page => {
   await page.noSplash()
-  assert.match(await page.eval(`document.querySelector('.sheet').innerText`), /1\.2\.0[^]*donkere weergave/)
+  const text = await page.eval(`document.querySelector('.sheet').innerText`)
+  for (const part of [VERSION, NEWEST.nl[0]]) assert(text.includes(part), part)
 })
 
 check('the arrow of the sync hint has the colour of the hint', { device: 'dark' }, async page => {

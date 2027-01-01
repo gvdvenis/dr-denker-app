@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <div class="menu-backdrop" @click.self="emit('close')">
-      <div class="menu" role="menu">
+      <ScrollArea class="menu" role="menu">
         <template v-if="user">
           <div class="head">
             <img v-if="profile.photo" class="face" :src="profile.photo" alt="" />
@@ -30,13 +30,14 @@
             <button v-for="value in THEMES" :key="value" role="menuitemradio" :aria-checked="theme === value" @click="setTheme(value)">{{ $t(`account.theme.${value}`) }}</button>
           </div>
         </div>
-      </div>
+      </ScrollArea>
     </div>
   </Teleport>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import ScrollArea from './ScrollArea.vue'
 import { user, profile, sending, signOut } from '../composables/useSync'
 import { offline } from '../composables/useOnline'
 import { useEscape } from '../composables/useEscape'
@@ -59,7 +60,8 @@ const state = computed(() => (offline.value || !navigator.onLine ? 'off' : sendi
   top: calc(var(--top-bar-height) + 4px);
   right: 8px;
   width: min(300px, calc(100vw - 16px));
-  padding: 6px;
+  max-height: calc(100dvh - var(--top-bar-height) - 12px); /* scrolls on a phone held sideways */
+  padding: 6px 6px 0; /* the space below is in .theme: ScrollArea counts bottom padding as more to scroll */
   background: var(--color-surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
@@ -124,7 +126,7 @@ button:hover { background: var(--color-hover); }
 
 .theme {
   margin-top: 4px;
-  padding: 10px 10px 8px;
+  padding: 10px 10px 14px;
   border-top: 1px solid var(--color-gray-lightest);
   color: var(--color-dark);
 }
