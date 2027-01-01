@@ -49,7 +49,7 @@ const TipItem = defineComponent({
 .thread { padding: 10px 0; border-bottom: 1px solid var(--color-gray-lightest); }
 .tip-threads :deep(.meta) { font-size: 12px; color: var(--color-gray); margin-bottom: 2px; }
 .tip-threads :deep(p) { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
-.tip-threads :deep(.reply-link) { font-size: 13px; color: var(--color-info-dark); text-decoration: none; white-space: nowrap; }
+.tip-threads :deep(.reply-link) { font-size: 13px; color: var(--color-link); text-decoration: none; white-space: nowrap; }
 .replies { margin-left: 16px; }
 .replies :deep(.tip) { padding: 8px 0 0; }
 .toggle { margin-top: 4px; padding: 2px 0; border: none; background: none; color: var(--color-gray); font-size: 13px; font-weight: 600; cursor: pointer; }

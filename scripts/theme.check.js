@@ -118,7 +118,7 @@ const SESSION = `if (!sessionStorage.seeded) {
 const SOLVED = `localStorage.setItem('dr-denker-whats-new', '${VERSION}'); localStorage.setItem('dr-denker-solutions-${EDITION}', JSON.stringify([1, 2, 3].map(imageId => ({ imageId, answer: 'ABCDEFGHIJKLMNOP', timestamp: 1 }))));`
 
 // Texts under 4.5:1 on the colours behind them. Text on a picture has its own badge or disc.
-// Not counted: disabled buttons, and white on the brand green, which is the same in both looks.
+// Not counted: disabled buttons, and white on the brand green or red, which is the same in both looks.
 const LOW_CONTRAST = `(() => {
   const parse = c => { const n = c.match(/[\\d.]+/g).map(Number); return n.length < 4 ? [...n, 1] : n }
   const over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3]))
@@ -129,11 +129,13 @@ const LOW_CONTRAST = `(() => {
   let count = 0
   while (walk.nextNode()) {
     const el = walk.currentNode.parentElement
-    if (!walk.currentNode.data.trim() || !el.getClientRects().length || !el.closest('#splash, .puzzle-grid, .menu, .sheet, .install-banner, .sync-hint, .offline-toast') || el.closest(':disabled') || ['STYLE', 'SCRIPT'].includes(el.tagName)) continue
+    if (!walk.currentNode.data.trim() || !el.getClientRects().length || !el.closest('#splash, .puzzle-grid, .menu, .sheet, .install-banner, .sync-hint, .offline-toast, .zoom-view, .crossword-overlay, .tips-view, .story-overlay') || getComputedStyle(el).opacity === '0' || el.closest(':disabled') || ['STYLE', 'SCRIPT'].includes(el.tagName)) continue
     count++
     const bg = behind(el)
-    if (bg.join() === '76,175,80' && getComputedStyle(el).color === 'rgb(255, 255, 255)') continue
-    const [a, b] = [lum(over(parse(getComputedStyle(el).color), bg)), lum(bg)].sort((x, y) => y - x)
+    if (['76,175,80', '244,67,54'].includes(bg.join()) && getComputedStyle(el).color === 'rgb(255, 255, 255)') continue
+    // A faded block (a puzzle without tips) fades into the dark page
+    const faded = el.closest('details'), fade = c => faded ? over([...c, +getComputedStyle(faded).opacity], [18, 18, 18]) : c
+    const [a, b] = [lum(fade(over(parse(getComputedStyle(el).color), bg))), lum(fade(bg))].sort((x, y) => y - x)
     const ratio = (a + 0.05) / (b + 0.05)
     if (ratio < 4.5) low.push(walk.currentNode.data.trim() + ' ' + ratio.toFixed(2))
   }
@@ -145,7 +147,7 @@ const LOW_CONTRAST = `(() => {
 })()`
 
 // White or nearly white boxes in what opens on top of the overview
-const WHITE_PANELS = `[...document.querySelectorAll('.sheet, .sheet *, .install-banner, .install-banner *, .sync-hint, .sync-hint *, .offline-toast, .offline-toast *, .update-toast, .update-toast *')]
+const WHITE_PANELS = `[...document.querySelectorAll('.sheet, .sheet *, .install-banner, .install-banner *, .sync-hint, .sync-hint *, .offline-toast, .offline-toast *, .update-toast, .update-toast *, .zoom-view, .zoom-view *, .crossword-overlay, .crossword-overlay *, .tips-view, .tips-view *')]
   .filter(el => { const [r, g, b, a = 1] = getComputedStyle(el).backgroundColor.match(/[\\d.]+/g).map(Number); return a > 0.5 && Math.min(r, g, b) > 200 }).map(el => el.className)`
 
 /* --- Everything that opens on top of the overview; `box` shows when it is open --- */
@@ -176,6 +178,37 @@ const ON_TOP = {
   'install banner': { box: '.install-banner', open: page => page.eval(`window.__installPrompt = {}; window.dispatchEvent(new Event('installprompt-ready'))`) },
   'sync hint': { box: '.sync-hint', open: async () => {} },
   'update message': { init: NEW_BUILD, box: '.update-toast', open: async () => {} }
+}
+/* --- The opened puzzle, answer sheet, tips page and story --- */
+// Two tips and a reply for puzzle 1; the other puzzles have none
+const TIPS = `localStorage.setItem('dr-denker-forum-tips', JSON.stringify({ fullAt: Date.now(), tips: [
+  { id: 1, parent: 0, author: 'Anna', date: '2026-12-26T10:00:00', text: 'Kijk goed naar de hoed.', puzzle: 1 },
+  { id: 2, parent: 1, author: 'Bram', date: '2026-12-26T11:00:00', text: 'Dank je!', puzzle: 1 },
+  { id: 3, parent: 0, author: '', date: '2026-12-27T10:00:00', text: 'Denk aan een plaats.', puzzle: 1 }] }));`
+const NO_STORY = `{ const real = fetch; window.fetch = (u, o) => String(u).includes('story-') ? Promise.reject(new TypeError('blocked')) : real(u, o) }`
+const SEEN = `localStorage.setItem('dr-denker-whats-new', '${VERSION}');`
+const click = selector => page => page.eval(`document.querySelector('${selector}').click(); new Promise(r => setTimeout(r, 400))`)
+const puzzle = n => click(`.grid-item:nth-child(${n}) .puzzle-image`)
+// Opens the pill of a puzzle, types an answer and submits it
+const answer = (n, text) => async page => {
+  await puzzle(n)(page)
+  await click('.solution-pill')(page)
+  await page.eval(`{ const i = document.querySelector('.pill-field input'); i.value = ${text} || 'A'.repeat(i.maxLength); i.dispatchEvent(new Event('input')) } new Promise(r => setTimeout(r, 50))`)
+  await page.eval(`document.querySelector('.pill-check').click(); new Promise(r => setTimeout(r, 400))`)
+}
+const SCREENS = {
+  'opened puzzle with an answer': { init: SOLVED + TIPS, box: '.zoom-view .tile.key', also: '.thumbnail-letter', open: puzzle(1) },
+  'opened puzzle without an answer': { init: SOLVED, box: '.zoom-view .badge-dark', open: puzzle(4) },
+  'answer pill, open': { init: SOLVED, box: '.letter-box.filled', open: async page => { await puzzle(1)(page); await click('.solution-pill')(page) } },
+  'answer pill, right': { init: SOLVED, box: '.pill-message.success', open: answer(4, `''`) },
+  'answer pill, wrong': { init: SOLVED, box: '.pill-message.error', open: answer(4, `'A'`) },
+  'tips sheet': { init: SOLVED + TIPS, box: '.tips-sheet:not(.closed) .replies', open: async page => { await puzzle(1)(page); await click('.tips-tab')(page); await click('.tips-sheet .toggle')(page) } },
+  'tips sheet without tips': { init: SOLVED, box: '.tips-sheet:not(.closed) .tips-list .muted', open: async page => { await puzzle(4)(page); await click('.tips-tab')(page) } },
+  'answer sheet, empty': { init: SEEN, box: '.answer-box', open: click('.dock-progress') },
+  'answer sheet, filled': { init: SOLVED, box: '.answer-box.solution-index.filled', open: click('.dock-progress') },
+  'tips page': { init: SOLVED + TIPS, box: '.tips-view .replies', open: async page => { await click('.dock-btn:last-child')(page); await click('.tips-view summary')(page); await click('.tips-view .toggle')(page) } },
+  story: { init: SEEN, box: '.newspaper .info', open: click('.dock-btn') },
+  'story that fails to load': { init: SEEN + NO_STORY, box: '.story-error', open: click('.dock-btn') }
 }
 async function openOnTop(page, { box, also, open }) {
   await open(page)
@@ -303,7 +336,7 @@ check('the choice survives signing out and is not sent anywhere', { init: SESSIO
   await page.openMenu()
   page.requests.length = 0
   await page.tap(2)
-  assert.deepEqual(page.requests, [])
+  assert.deepEqual(page.requests.filter(r => !r.startsWith(url)), []) // the app's own files may still be loading
   await page.eval(`[...document.querySelectorAll('.menu > button')].find(b => b.textContent.includes('Afmelden')).click()`)
   await until(() => page.eval(`document.querySelector('.account-avatar').matches('.out')`), 'signed out')
   await isDark(page)
@@ -413,6 +446,62 @@ for (const [name, colours] of Object.entries({
     for (const [selector, prop, value] of colours) assert.equal(await page.style(selector, prop), value, `${selector} ${prop}`)
   })
 }
+
+for (const width of [360, 1280]) for (const [name, item] of Object.entries(SCREENS)) {
+  check(`dark at ${width}px, readable and no white panel: ${name}`, { device: 'dark', width, init: item.init }, async page => {
+    await page.noSplash()
+    await openOnTop(page, item)
+    const { low, count } = await page.eval(LOW_CONTRAST)
+    assert(count > 40)
+    assert.deepEqual(low, [])
+    assert.deepEqual(await page.eval(WHITE_PANELS), [])
+    for (const s of ['.zoom-image', '.thumbnail', '.tips-view summary img']) if (await page.eval(`!!document.querySelector('${s}')`)) assert.equal(await page.style(s, 'filter'), 'none', s)
+  })
+}
+
+for (const width of [360, 1280]) for (const name of ['story', 'story that fails to load', 'answer sheet, filled']) {
+  const story = name !== 'answer sheet, filled'
+  check(`dark at ${width}px: ${name} has ${story ? 'light paper, dark ink and ' : ''}a dark bar, and an edge only above 768px`, { device: 'dark', width, init: SCREENS[name].init }, async page => {
+    await page.noSplash()
+    await openOnTop(page, SCREENS[name])
+    const view = story ? '.story' : '.crossword'
+    assert.equal(await page.style(view + '-header', 'backgroundColor'), 'rgb(38, 38, 38)')
+    assert.equal(await page.style(view + '-container', 'outlineStyle'), width > 768 ? 'solid' : 'none')
+    if (!story) return
+    assert.equal(await page.style('.story-content', 'backgroundColor'), 'rgb(220, 215, 203)')
+    assert.equal(await page.style(name === 'story' ? '.newspaper' : '.story-error', 'color'), 'rgb(29, 27, 24)')
+  })
+}
+
+for (const [name, colours] of Object.entries({
+  'opened puzzle with an answer': [['.zoom-view', 'backgroundColor', GREY], ['.thumbnail-carousel', 'backgroundColor', GREY], ['.thumbnail-carousel', 'borderTopColor', 'rgb(68, 68, 68)'],
+    ['.tile:not(.key)', 'backgroundColor', WHITE], ['.tile:not(.key)', 'borderTopColor', 'rgb(189, 189, 189)'], ['.tile.key', 'backgroundColor', 'rgb(76, 175, 80)'], ['.tile.key', 'color', WHITE],
+    ['.thumbnail-letter', 'backgroundColor', WHITE], ['.thumbnail-letter', 'color', 'rgb(0, 0, 0)'], ['.thumbnail-number', 'backgroundColor', 'rgba(0, 0, 0, 0.75)'],
+    ['.solution-pill', 'backgroundColor', WHITE], ['.solution-pill', 'color', 'rgb(69, 160, 73)']],
+  'tips sheet': [['.tips-sheet', 'backgroundColor', WHITE], ['.tips-tab', 'backgroundColor', WHITE], ['.ask-btn', 'backgroundColor', WHITE], ['.ask-btn', 'color', 'rgb(69, 160, 73)'], ['.reply-link', 'color', BLUE]],
+  'answer sheet, filled': [['.crossword-container', 'backgroundColor', WHITE], ['.crossword-container', 'outlineColor', 'rgba(0, 0, 0, 0)'], ['.crossword-header', 'backgroundColor', LIGHT], ['.crossword-footer', 'backgroundColor', LIGHT],
+    ['.answer-box:not(.filled, .solution-index)', 'backgroundColor', WHITE], ['.answer-box.solution-index.filled', 'color', 'rgb(27, 94, 32)']],
+  'tips page': [['.tips-view header', 'backgroundColor', WHITE], ['.tips-view details', 'backgroundColor', WHITE], ['.tips-view details.empty', 'opacity', '0.55'], ['.go-btn', 'color', BLUE], ['.forum-link', 'color', BLUE]],
+  story: [['.story-header', 'backgroundColor', LIGHT], ['.story-content', 'backgroundColor', 'rgb(244, 239, 228)'], ['.newspaper', 'columnRuleColor', 'rgb(207, 198, 180)'], ['.newspaper .info', 'backgroundColor', 'rgb(251, 248, 241)']]
+})) {
+  check(`the light look keeps its colours: ${name}`, { init: SCREENS[name].init }, async page => {
+    await page.noSplash()
+    await openOnTop(page, SCREENS[name])
+    for (const [selector, prop, value] of colours) assert.equal(await page.style(selector, prop), value, `${selector} ${prop}`)
+  })
+}
+
+check('the thumbnail numbers and the line where the loop starts are the same in the dark', { device: 'dark', init: SOLVED }, async page => {
+  await page.noSplash()
+  await puzzle(1)(page)
+  assert.equal(await page.style('.thumbnail-number', 'backgroundColor'), 'rgba(0, 0, 0, 0.75)')
+  assert.equal(await page.eval(`getComputedStyle(document.querySelector('.loop-start'), '::before').backgroundColor`), WHITE)
+})
+
+check('a returning player gets the "Wat is er nieuw" entry about the dark look', { init: `localStorage.setItem('dr-denker-whats-new', '1.1.1')` }, async page => {
+  await page.noSplash()
+  assert.match(await page.eval(`document.querySelector('.sheet').innerText`), /1\.2\.0[^]*donkere weergave/)
+})
 
 check('the arrow of the sync hint has the colour of the hint', { device: 'dark' }, async page => {
   assert.equal(await page.style('.sync-hint', 'backgroundColor'), 'rgb(61, 61, 61)')

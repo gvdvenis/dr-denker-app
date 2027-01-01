@@ -311,7 +311,7 @@ watch(() => props.imageId, reset)
   right: 0;
   bottom: 0;
   /* Same as the thumbnail strip, so the view reads as one surface */
-  background: var(--color-dark);
+  background: var(--bg-zoom);
   display: flex;
   flex-direction: column;
   z-index: 1000;
@@ -447,16 +447,16 @@ watch(() => props.imageId, reset)
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #fff;
-  border: 1px solid #bdbdbd;
+  background: var(--color-tile);
+  border: 1px solid var(--color-tile-line);
   border-radius: 4px;
   color: var(--color-dark);
   font-weight: 800;
 }
 .tile.key {
-  background: var(--color-success);
-  border-color: var(--color-success);
-  color: #fff;
+  background: var(--color-tile-key);
+  border-color: var(--color-tile-key);
+  color: var(--color-tile-key-text);
 }
 
 .badges .badge-rounded {

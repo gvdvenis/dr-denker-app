@@ -124,7 +124,7 @@ defineExpose({ open })
   gap: 6px;
   border: none;
   border-radius: 0 0 12px 12px;
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-dark);
   font: inherit;
   font-size: 13px;
@@ -143,7 +143,7 @@ defineExpose({ open })
   z-index: 1002;
   display: flex;
   flex-direction: column;
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-dark);
   transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
@@ -198,8 +198,8 @@ defineExpose({ open })
   height: 48px;
   padding: 0 22px;
   border-radius: 24px;
-  background: var(--color-white);
-  color: var(--color-success-dark, #2e7d32);
+  background: var(--color-surface);
+  color: var(--color-success-text);
   border: 2px solid var(--color-success);
   font-weight: 700;
   text-decoration: none;
