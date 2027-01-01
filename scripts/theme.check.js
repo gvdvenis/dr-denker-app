@@ -118,6 +118,7 @@ const SESSION = `if (!sessionStorage.seeded) {
 const SOLVED = `localStorage.setItem('dr-denker-whats-new', '${VERSION}'); localStorage.setItem('dr-denker-solutions-${EDITION}', JSON.stringify([1, 2, 3].map(imageId => ({ imageId, answer: 'ABCDEFGHIJKLMNOP', timestamp: 1 }))));`
 
 // Texts under 4.5:1 on the colours behind them. Text on a picture has its own badge or disc.
+// Not counted: disabled buttons, and white on the brand green, which is the same in both looks.
 const LOW_CONTRAST = `(() => {
   const parse = c => { const n = c.match(/[\\d.]+/g).map(Number); return n.length < 4 ? [...n, 1] : n }
   const over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3]))
@@ -128,14 +129,58 @@ const LOW_CONTRAST = `(() => {
   let count = 0
   while (walk.nextNode()) {
     const el = walk.currentNode.parentElement
-    if (!walk.currentNode.data.trim() || !el.getClientRects().length || !el.closest('#splash, .puzzle-grid, .menu') || ['STYLE', 'SCRIPT'].includes(el.tagName)) continue
+    if (!walk.currentNode.data.trim() || !el.getClientRects().length || !el.closest('#splash, .puzzle-grid, .menu, .sheet, .install-banner, .sync-hint, .offline-toast') || el.closest(':disabled') || ['STYLE', 'SCRIPT'].includes(el.tagName)) continue
     count++
-    const bg = behind(el), [a, b] = [lum(over(parse(getComputedStyle(el).color), bg)), lum(bg)].sort((x, y) => y - x)
+    const bg = behind(el)
+    if (bg.join() === '76,175,80' && getComputedStyle(el).color === 'rgb(255, 255, 255)') continue
+    const [a, b] = [lum(over(parse(getComputedStyle(el).color), bg)), lum(bg)].sort((x, y) => y - x)
     const ratio = (a + 0.05) / (b + 0.05)
     if (ratio < 4.5) low.push(walk.currentNode.data.trim() + ' ' + ratio.toFixed(2))
   }
+  for (const el of document.querySelectorAll('.sheet input')) for (const part of [null, '::placeholder']) {
+    const bg = behind(el), [a, b] = [lum(over(parse(getComputedStyle(el, part).color), bg)), lum(bg)].sort((x, y) => y - x)
+    if ((a + 0.05) / (b + 0.05) < 4.5) low.push('input ' + (part ?? 'text') + ' ' + ((a + 0.05) / (b + 0.05)).toFixed(2))
+  }
   return { low, count }
 })()`
+
+// White or nearly white boxes in what opens on top of the overview
+const WHITE_PANELS = `[...document.querySelectorAll('.sheet, .sheet *, .install-banner, .install-banner *, .sync-hint, .sync-hint *, .offline-toast, .offline-toast *, .update-toast, .update-toast *')]
+  .filter(el => { const [r, g, b, a = 1] = getComputedStyle(el).backgroundColor.match(/[\\d.]+/g).map(Number); return a > 0.5 && Math.min(r, g, b) > 200 }).map(el => el.className)`
+
+/* --- Everything that opens on top of the overview; `box` shows when it is open --- */
+const PENDING = `localStorage.setItem('pendingSignIn', JSON.stringify({ id: 'x', secret: 'x', email: 'speler@example.com', at: Date.now() }));`
+// The server says there is a newer build than this one
+const NEW_BUILD = `{ const real = fetch; window.fetch = (u, o) => String(u).includes('version.json') ? Promise.resolve(new Response('{"build":"newer"}')) : real(u, o) }`
+const goOffline = page => page.cmd('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
+const menuItem = text => async page => {
+  await page.openMenu()
+  await page.eval(`[...document.querySelectorAll('.menu > button')].find(b => b.textContent.includes('${text}')).click()`)
+}
+const ON_TOP = {
+  'sign-in': { box: '.sheet input[type="email"]', open: menuItem('Inloggen') },
+  'sign-in that fails offline, with the offline message': {
+    box: '.sheet .error', also: '.offline-toast',
+    async open(page) {
+      await menuItem('Inloggen')(page)
+      await goOffline(page)
+      await until(() => page.eval(`!!document.querySelector('.sheet input')`), 'sign-in')
+      await page.eval(`{ const i = document.querySelector('.sheet input'); i.value = 'speler@example.com'; i.dispatchEvent(new Event('input')) } new Promise(r => setTimeout(r, 50))`)
+      await page.eval(`document.querySelector('.sheet .primary').click()`)
+    }
+  },
+  'sign-in picked up again after a reload': { init: PENDING, box: '.sheet .code', also: '.sheet .links', open: page => page.load() },
+  'choose a name': { init: SESSION, box: '.sheet .choice', open: menuItem('Andere naam') },
+  "what's new": { box: '.sheet h3', open: menuItem('Wat is er nieuw') },
+  about: { box: '.sheet .about', open: menuItem('Over deze app') },
+  'install banner': { box: '.install-banner', open: page => page.eval(`window.__installPrompt = {}; window.dispatchEvent(new Event('installprompt-ready'))`) },
+  'sync hint': { box: '.sync-hint', open: async () => {} },
+  'update message': { init: NEW_BUILD, box: '.update-toast', open: async () => {} }
+}
+async function openOnTop(page, { box, also, open }) {
+  await open(page)
+  for (const s of [box, also]) if (s) await until(() => page.eval(`!!document.querySelector('${s}')`), s)
+}
 
 before(async () => {
   assert(BROWSER, 'No Edge or Chrome found: set BROWSER to its path')
@@ -339,5 +384,38 @@ check('the light look keeps its colours', { init: SOLVED }, async page => {
     ['.grid-item:nth-child(1) .puzzle-image', 'filter', 'blur(1.5px)'], ['.grid-item:nth-child(4) .puzzle-image', 'filter', 'none'],
     ['.menu', 'backgroundColor', white], ['.menu > button', 'color', white], ['.account-avatar .dot', 'borderTopColor', white]
   ]) assert.equal(await page.style(selector, prop), value, `${selector} ${prop}`)
+})
+
+for (const width of [360, 1280]) for (const [name, item] of Object.entries(ON_TOP)) {
+  check(`dark at ${width}px, readable and no white panel: ${name}`, { device: 'dark', width, init: item.init }, async page => {
+    await openOnTop(page, item)
+    const { low, count } = await page.eval(LOW_CONTRAST)
+    assert(count > 40)
+    assert.deepEqual(low, [])
+    assert.deepEqual(await page.eval(WHITE_PANELS), name === 'update message' ? ['toast-reload'] : [])
+  })
+}
+
+const WHITE = 'rgb(255, 255, 255)', BLUE = 'rgb(25, 118, 210)', GREY = 'rgb(51, 51, 51)'
+for (const [name, colours] of Object.entries({
+  'sign-in that fails offline, with the offline message': [
+    ['.sheet-backdrop', 'backgroundColor', 'rgba(0, 0, 0, 0.4)'], ['.sheet', 'backgroundColor', WHITE], ['.sheet', 'outlineColor', 'rgba(0, 0, 0, 0)'],
+    ['.sheet input', 'backgroundColor', WHITE], ['.sheet input', 'color', 'rgb(0, 0, 0)'], ['.sheet .error', 'color', 'rgb(198, 40, 40)'], ['.offline-toast', 'backgroundColor', GREY]],
+  'sign-in picked up again after a reload': [['.sheet .links button', 'color', BLUE]],
+  'choose a name': [['.choice:not(.on)', 'backgroundColor', LIGHT], ['.dice', 'backgroundColor', WHITE]],
+  about: [['.about .link', 'color', BLUE], ['.about .story', 'color', BLUE]],
+  'install banner': [['.install-banner', 'backgroundColor', WHITE]],
+  'sync hint': [['.sync-hint', 'backgroundColor', GREY]],
+  'update message': [['.update-toast', 'backgroundColor', 'rgb(76, 175, 80)'], ['.toast-reload', 'backgroundColor', WHITE]]
+})) {
+  check(`the light look keeps its colours: ${name}`, { init: ON_TOP[name].init }, async page => {
+    await openOnTop(page, ON_TOP[name])
+    for (const [selector, prop, value] of colours) assert.equal(await page.style(selector, prop), value, `${selector} ${prop}`)
+  })
+}
+
+check('the arrow of the sync hint has the colour of the hint', { device: 'dark' }, async page => {
+  assert.equal(await page.style('.sync-hint', 'backgroundColor'), 'rgb(61, 61, 61)')
+  assert.equal(await page.eval(`getComputedStyle(document.querySelector('.sync-hint'), '::before').backgroundColor`), 'rgb(61, 61, 61)')
 })
 })

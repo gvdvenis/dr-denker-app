@@ -127,11 +127,14 @@ input {
   border-radius: var(--radius-md);
   font: inherit;
   font-size: 16px;
+  background: var(--color-surface);
 }
 
+:root[data-theme="dark"] input { color: var(--color-dark); } /* light keeps the black of the browser */
+:root[data-theme="dark"] input::placeholder { color: var(--color-gray-light); }
 input:focus { outline: none; border-color: var(--color-info); }
 .code { text-align: center; font-size: 26px; font-weight: 700; letter-spacing: 8px; }
-.error { color: #c62828; font-size: var(--font-size-sm); }
+.error { color: var(--color-danger-darker); font-size: var(--font-size-sm); }
 
 .primary {
   height: 48px;
@@ -147,6 +150,6 @@ input:focus { outline: none; border-color: var(--color-info); }
 .primary:disabled { opacity: 0.5; cursor: default; }
 
 .links { display: flex; justify-content: space-between; }
-.links button { border: none; background: none; font: inherit; font-size: var(--font-size-sm); color: var(--color-info-dark); cursor: pointer; padding: 6px 0; }
+.links button { border: none; background: none; font: inherit; font-size: var(--font-size-sm); color: var(--color-link); cursor: pointer; padding: 6px 0; }
 .links button:disabled { color: var(--color-gray-light); cursor: default; }
 </style>

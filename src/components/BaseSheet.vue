@@ -27,7 +27,7 @@ useEscape(() => emit('close'))
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--bg-sheet-backdrop);
 }
 
 .sheet {
@@ -35,11 +35,13 @@ useEscape(() => emit('close'))
   max-height: 92vh;
   display: flex;
   flex-direction: column;
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-dark);
   border-radius: 18px 18px 0 0;
   padding: 0 18px calc(18px + env(safe-area-inset-bottom));
   box-shadow: var(--shadow-lg);
+  outline: 1px solid var(--color-outline);
+  outline-offset: -1px;
 }
 
 header {

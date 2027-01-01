@@ -112,7 +112,7 @@ form { display: flex; flex-direction: column; align-items: center; }
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: var(--shadow-base);
   font-size: 21px;
   line-height: 28px;
@@ -166,7 +166,7 @@ form { display: flex; flex-direction: column; align-items: center; }
   padding: 0;
   border: 2px solid transparent;
   border-radius: 50%;
-  background: var(--color-bg-light);
+  background: var(--color-hover);
   font-size: 26px;
   cursor: pointer;
 }
